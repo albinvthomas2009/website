@@ -119,9 +119,9 @@ export function BookingSimulationSection({
           <div className="flex items-start gap-2.5 border border-[#ED1C2E]/35 bg-[#F2EFE9]/60 px-4 py-3 text-[14px] font-medium text-[#231F20] lg:max-w-md">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ED1C2E]" aria-hidden="true" />
             <span>
-              <strong>Demonstration Data Only:</strong> Sample unit identifiers and simulated
-              availability statuses do not reflect live developer inventory, unit-to-floor
-              numbering, pricing, or legal reservations.
+              <strong>Demonstration Only:</strong> This interactive demo does not reserve an actual
+              apartment, accept payments, or send a real enquiry to PNR Homes. Sample identifiers and
+              simulated statuses are illustrative only.
             </span>
           </div>
         </div>
@@ -257,8 +257,8 @@ export function BookingSimulationSection({
                   </ul>
                 </div>
                 <p className="text-[13px] font-medium leading-relaxed text-[#44403C]">
-                  Demonstration notice: No real unit reservation, payment, or server-side sales
-                  booking was created.
+                  Demonstration notice: This simulation does not reserve an actual apartment, accept
+                  payments, or send a real enquiry to PNR Homes.
                 </p>
                 <button
                   type="button"
@@ -426,6 +426,10 @@ export function BookingSimulationSection({
                 >
                   Submit Demo Enquiry
                 </button>
+                <p className="text-[13px] font-medium leading-relaxed text-[#44403C]">
+                  Client preview only: submitting this form does not reserve an actual apartment,
+                  accept payments, or send a real enquiry to PNR Homes.
+                </p>
               </form>
             )}
           </div>

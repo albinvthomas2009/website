@@ -40,7 +40,9 @@ export function SpacePlannerSection({
 
   const plannableRooms = variant.rooms.filter(
     (r): r is typeof r & { widthCm: number; heightCm: number } =>
-      typeof r.widthCm === 'number' && typeof r.heightCm === 'number'
+      r.isPlannable !== false &&
+      typeof r.widthCm === 'number' &&
+      typeof r.heightCm === 'number'
   );
 
   const selectedRoom =
@@ -66,6 +68,7 @@ export function SpacePlannerSection({
   const [plannerNotice, setPlannerNotice] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
+  const hadCollisionRef = useRef(false);
   const draggingRef = useRef<{
     instanceId: string;
     offsetXCm: number;
@@ -205,6 +208,7 @@ export function SpacePlannerSection({
     e.currentTarget.setPointerCapture(e.pointerId);
     setSelectedItemId(item.instanceId);
     setPlannerNotice(null);
+    hadCollisionRef.current = false;
     const point = clientPointToCm(e.clientX, e.clientY);
     if (!point) return;
     draggingRef.current = {
@@ -234,6 +238,7 @@ export function SpacePlannerSection({
     );
 
     if (result.blockedByCollision) {
+      hadCollisionRef.current = true;
       setCollisionDragItemId(drag.instanceId);
     } else {
       setCollisionDragItemId(null);
@@ -259,13 +264,37 @@ export function SpacePlannerSection({
         [roomKey]: [...(prev[roomKey] ?? []).slice(-19), drag.initialSnapshot],
       }));
     }
-    if (collisionDragItemId) {
+    if (hadCollisionRef.current) {
       setPlannerNotice(
         'Furniture items cannot overlap each other and remain constrained within the room walls.'
       );
     }
+    hadCollisionRef.current = false;
     setCollisionDragItemId(null);
     draggingRef.current = null;
+  }
+
+  function handleNudgeSelected(dxCm: number, dyCm: number) {
+    if (!selectedItem) return;
+    const result = movePlacedFurnitureWithCollision(
+      items,
+      selectedItem.instanceId,
+      selectedItem.xCm + dxCm,
+      selectedItem.yCm + dyCm,
+      selectedRoom.widthCm,
+      selectedRoom.heightCm,
+      snapEnabled
+    );
+    if (result.blockedByCollision) {
+      setPlannerNotice(
+        'Furniture items cannot overlap each other and remain constrained within the room walls.'
+      );
+    } else {
+      setPlannerNotice(null);
+    }
+    if (result.moved) {
+      commitItems(result.items);
+    }
   }
 
   const aspectRatio = selectedRoom.widthCm / selectedRoom.heightCm;
@@ -278,9 +307,25 @@ export function SpacePlannerSection({
       onKeyDown={(e) => {
         const tag = (e.target as HTMLElement).tagName;
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-        if ((e.key === 'Delete' || e.key === 'Backspace') && selectedItem) {
+        if (!selectedItem) return;
+        if (e.key === 'Delete' || e.key === 'Backspace') {
           e.preventDefault();
           handleRemoveSelected();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          handleRotateSelected(90);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          handleNudgeSelected(snapEnabled ? -SNAP_GRID_CM : -5, 0);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          handleNudgeSelected(snapEnabled ? SNAP_GRID_CM : 5, 0);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          handleNudgeSelected(0, snapEnabled ? -SNAP_GRID_CM : -5);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          handleNudgeSelected(0, snapEnabled ? SNAP_GRID_CM : 5);
         }
       }}
       className="scroll-mt-20 border-b border-[#231F20]/10 bg-[#F2EFE9]"

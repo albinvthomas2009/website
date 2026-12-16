@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, FileDown } from 'lucide-react';
 import { APARTMENT_VARIANTS } from '../data/luminaProject';
 import {
   computeComparisonBarWidths,
@@ -262,14 +262,26 @@ export function ApartmentComparisonSection({
                     {variant.variantTitle}
                   </h3>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onSelectForExplorer(variant.id)}
-                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#231F20]/20 px-3.5 py-1.5 text-[14px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
-                >
-                  <span>Inspect Original Floor Plan</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelectForExplorer(variant.id)}
+                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#231F20]/20 px-3.5 py-1.5 text-[14px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
+                  >
+                    <span>Inspect Floor Plan</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <a
+                    href={variant.planPdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open original PDF drawing for ${variant.variantTitle}`}
+                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#231F20]/20 px-3 py-1.5 text-[14px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
+                  >
+                    <FileDown className="h-4 w-4" aria-hidden="true" />
+                    <span>PDF</span>
+                  </a>
+                </div>
               </div>
               <div className="flex h-[320px] items-center justify-center bg-white p-4">
                 <img

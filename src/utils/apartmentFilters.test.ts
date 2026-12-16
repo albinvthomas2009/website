@@ -84,3 +84,20 @@ test('computeComparisonBarWidths scales bars relative to larger area', () => {
     rightPct: 0,
   });
 });
+
+test('Type A highlights reflect 3 bedrooms and all room hotspots have label anchors', () => {
+  const typeA = APARTMENT_VARIANTS.find((v) => v.typeCode === 'A');
+  assert.ok(typeA);
+  assert.ok(
+    typeA.drawingHighlights.some((h) =>
+      h.includes('Three bedrooms with dedicated Dress areas and attached Toilets')
+    )
+  );
+  for (const variant of APARTMENT_VARIANTS) {
+    for (const room of variant.rooms) {
+      if (room.hotspotPolygon) {
+        assert.ok(room.hotspotLabelPoint, `${variant.id} ${room.id} missing hotspotLabelPoint`);
+      }
+    }
+  }
+});

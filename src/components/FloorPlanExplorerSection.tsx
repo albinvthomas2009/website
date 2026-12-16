@@ -371,6 +371,51 @@ export function FloorPlanExplorerSection({
                       />
                     );
                   })}
+
+                  {/* Selected / hovered room badge centered within its CAD region */}
+                  {activeVariant.rooms.map((room) => {
+                    if (!room.hotspotLabelPoint) return null;
+                    const isSelected = room.id === selectedRoom?.id;
+                    const isHovered = room.id === hoveredRoomId;
+                    if (!isSelected && !isHovered) return null;
+
+                    const labelText = room.name;
+                    const boxWidth = Math.max(124, Math.min(260, labelText.length * 11 + 28));
+                    const boxHeight = 36;
+                    const x = room.hotspotLabelPoint.x - boxWidth / 2;
+                    const y = room.hotspotLabelPoint.y - boxHeight / 2;
+
+                    return (
+                      <g
+                        key={`${room.id}-label`}
+                        className="pointer-events-none select-none"
+                        data-testid={`room-label-${room.id}`}
+                      >
+                        <rect
+                          x={x}
+                          y={y}
+                          width={boxWidth}
+                          height={boxHeight}
+                          rx={2}
+                          fill={isSelected ? '#176D68' : '#231F20'}
+                          fillOpacity={0.94}
+                          stroke="#FFFFFF"
+                          strokeWidth={2.5}
+                        />
+                        <text
+                          x={room.hotspotLabelPoint.x}
+                          y={room.hotspotLabelPoint.y + 6}
+                          textAnchor="middle"
+                          fill="#FFFFFF"
+                          fontSize="19"
+                          fontWeight="700"
+                          fontFamily="Plus Jakarta Sans, Inter, sans-serif"
+                        >
+                          {labelText}
+                        </text>
+                      </g>
+                    );
+                  })}
                 </svg>
               </div>
 
@@ -498,7 +543,9 @@ export function FloorPlanExplorerSection({
                   </div>
                 </dl>
 
-                {selectedRoom.widthCm && selectedRoom.heightCm ? (
+                {selectedRoom.isPlannable !== false &&
+                selectedRoom.widthCm &&
+                selectedRoom.heightCm ? (
                   <button
                     type="button"
                     onClick={() => onOpenRoomInPlanner(activeVariant.id, selectedRoom.id)}
@@ -509,7 +556,8 @@ export function FloorPlanExplorerSection({
                   </button>
                 ) : (
                   <p className="mt-4 text-[14px] font-medium text-[#44403C]">
-                    2D furniture planning requires printed width and length dimensions.
+                    2D furniture planning is available for living rooms, dining areas, kitchens,
+                    bedrooms, and balconies with printed width and length dimensions.
                   </p>
                 )}
               </div>
