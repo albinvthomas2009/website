@@ -1,13 +1,17 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Building2, Pause, Play } from 'lucide-react';
+import { ArrowRight, Layers, Pause, Play } from 'lucide-react';
 import {
   LUMINA_BRAND,
   LUMINA_MEDIA,
   LUMINA_PROJECT_OVERVIEW,
 } from '../data/luminaProject';
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onEnterResidence: () => void;
+}
+
+export function HeroSection({ onEnterResidence }: HeroSectionProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(true);
 
@@ -38,7 +42,7 @@ export function HeroSection() {
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-semibold tracking-[0.14em] text-[#44403C] uppercase">
                 <span>{LUMINA_BRAND.companyName}</span>
                 <span aria-hidden="true" className="text-[#C5A36A]">·</span>
-                <span>Residential Project</span>
+                <span>Residential Tower</span>
               </div>
 
               <h1 className="mt-4 font-serif text-[clamp(2.85rem,4.8vw,4.65rem)] font-bold leading-[1.02] tracking-tight text-[#231F20] text-balance">
@@ -59,18 +63,22 @@ export function HeroSection() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
                 href="#simulator"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onEnterResidence();
+                }}
                 className="inline-flex min-h-[48px] items-center gap-2.5 whitespace-nowrap bg-[#ED1C2E] px-6 py-3 text-[16px] font-semibold text-white transition-colors duration-150 hover:bg-[#C81424] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231F20]"
               >
-                <span>Explore 3D Apartment</span>
+                <span>Explore 3D Residence</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
 
               <a
-                href="#building"
+                href="#configurations"
                 className="inline-flex min-h-[48px] items-center gap-2 whitespace-nowrap border border-[#231F20]/25 bg-white px-6 py-3 text-[16px] font-semibold text-[#231F20] transition-colors duration-150 hover:border-[#176D68] hover:text-[#176D68] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
               >
-                <Building2 className="h-4 w-4" aria-hidden="true" />
-                <span>Explore Building</span>
+                <Layers className="h-4 w-4" aria-hidden="true" />
+                <span>Residence Plans</span>
               </a>
             </div>
           </motion.div>

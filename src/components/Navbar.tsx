@@ -2,15 +2,19 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { LUMINA_BRAND } from '../data/luminaProject';
 
+interface NavbarProps {
+  onNavigateResidence: () => void;
+}
+
 const NAV_LINKS = [
-  { label: '3D Apartment', href: '#simulator' },
-  { label: 'Residences', href: '#configurations' },
-  { label: 'Floor Plans', href: '#floor-plan-explorer' },
-  { label: 'Space Planner', href: '#space-planner' },
-  { label: 'Book Viewing', href: '#booking-demo' },
+  { label: 'Residence', href: '#simulator', isResidence: true },
+  { label: 'Configurations', href: '#configurations', isResidence: false },
+  { label: 'Floor Plans', href: '#floor-plan-explorer', isResidence: false },
+  { label: 'Space Planner', href: '#space-planner', isResidence: false },
+  { label: 'Book Viewing', href: '#booking-demo', isResidence: false },
 ] as const;
 
-export function Navbar() {
+export function Navbar({ onNavigateResidence }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -38,6 +42,14 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
+              onClick={
+                link.isResidence
+                  ? (e) => {
+                      e.preventDefault();
+                      onNavigateResidence();
+                    }
+                  : undefined
+              }
               className="shrink-0 whitespace-nowrap border-b border-transparent py-1 text-[16px] font-semibold text-[#231F20]/90 transition-colors duration-150 hover:border-[#C5A36A] hover:text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#176D68]"
             >
               {link.label}
@@ -45,13 +57,18 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Zone 3: Single primary action + mobile/tablet menu button */}
+        {/* Zone 3: Single primary RESIDENCE entry action + mobile menu toggle */}
         <div className="flex shrink-0 items-center gap-3">
           <a
             href="#simulator"
-            className="hidden shrink-0 whitespace-nowrap bg-[#ED1C2E] px-4 py-2.5 text-[16px] font-semibold text-white transition-colors duration-150 hover:bg-[#C81424] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231F20] sm:inline-flex xl:px-5"
+            data-testid="nav-residence-cta"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateResidence();
+            }}
+            className="hidden shrink-0 whitespace-nowrap bg-[#ED1C2E] px-4 py-2.5 text-[16px] font-semibold tracking-wide text-white transition-colors duration-150 hover:bg-[#C81424] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231F20] sm:inline-flex xl:px-5"
           >
-            Explore 3D Residence
+            RESIDENCE
           </a>
 
           <button
@@ -78,18 +95,28 @@ export function Navbar() {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={(e) => {
+                  setMobileMenuOpen(false);
+                  if (link.isResidence) {
+                    e.preventDefault();
+                    onNavigateResidence();
+                  }
+                }}
                 className="flex min-h-[44px] items-center border-b border-[#231F20]/5 text-[16px] font-semibold text-[#231F20] transition-colors hover:text-[#ED1C2E]"
               >
                 {link.label}
               </a>
             ))}
             <a
-              href="#configurations"
-              onClick={() => setMobileMenuOpen(false)}
+              href="#simulator"
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                onNavigateResidence();
+              }}
               className="mt-3 flex min-h-[44px] items-center justify-center bg-[#ED1C2E] px-5 py-2.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#C81424]"
             >
-              Explore Apartments
+              RESIDENCE
             </a>
           </div>
         </nav>

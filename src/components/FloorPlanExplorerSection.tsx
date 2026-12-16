@@ -22,6 +22,7 @@ interface FloorPlanExplorerSectionProps {
   selectedVariantId: string;
   onSelectVariantId: (variantId: string) => void;
   onOpenRoomInPlanner: (variantId: string, roomId: string) => void;
+  onOpenInteractiveRoom3D?: (roomId: string) => void;
 }
 
 const CAD_VIEWBOX_WIDTH = 2105;
@@ -31,6 +32,7 @@ export function FloorPlanExplorerSection({
   selectedVariantId,
   onSelectVariantId,
   onOpenRoomInPlanner,
+  onOpenInteractiveRoom3D,
 }: FloorPlanExplorerSectionProps) {
   const activeVariant: ApartmentVariant =
     APARTMENT_VARIANTS.find((v) => v.id === selectedVariantId) ?? APARTMENT_VARIANTS[0];
@@ -500,7 +502,11 @@ export function FloorPlanExplorerSection({
                   </div>
                 </dl>
 
-                <RoomVisualisationPanel variantId={activeVariant.id} room={selectedRoom} />
+                <RoomVisualisationPanel
+                  variantId={activeVariant.id}
+                  room={selectedRoom}
+                  onOpenInteractiveRoom3D={onOpenInteractiveRoom3D}
+                />
 
                 {selectedRoom.isPlannable !== false &&
                 selectedRoom.widthCm &&

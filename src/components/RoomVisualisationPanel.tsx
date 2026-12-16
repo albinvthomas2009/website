@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImageOff, Maximize2, X } from 'lucide-react';
+import { Box, ChevronLeft, ChevronRight, ImageOff, Maximize2, X } from 'lucide-react';
 import type { RoomSpecification } from '../data/luminaProject';
+import { hasInteractive3DRoom } from '../data/lumina3DRoomRegistry';
 import {
   CONCEPT_VISUALISATION_LABEL,
   getRoomVisualisations,
@@ -9,9 +10,18 @@ import {
 interface RoomVisualisationPanelProps {
   variantId: string;
   room: RoomSpecification;
+  onOpenInteractiveRoom3D?: (roomId: string) => void;
 }
 
-export function RoomVisualisationPanel({ variantId, room }: RoomVisualisationPanelProps) {
+export function RoomVisualisationPanel({
+  variantId,
+  room,
+  onOpenInteractiveRoom3D,
+}: RoomVisualisationPanelProps) {
+  const canLaunchInteractive3D =
+    variantId === 'type-a-floors-4-12' &&
+    hasInteractive3DRoom(room.id) &&
+    Boolean(onOpenInteractiveRoom3D);
   const visualisations = getRoomVisualisations(variantId, room.id);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -89,6 +99,18 @@ export function RoomVisualisationPanel({ variantId, room }: RoomVisualisationPan
           <span>Enlarge</span>
         </button>
       </div>
+
+      {canLaunchInteractive3D && onOpenInteractiveRoom3D && (
+        <button
+          type="button"
+          data-testid="open-living-3d-viewer"
+          onClick={() => onOpenInteractiveRoom3D(room.id)}
+          className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 border border-[#176D68] bg-[#176D68] px-4 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-[#125854]"
+        >
+          <Box className="h-4 w-4" aria-hidden="true" />
+          <span>Explore Interactive 3D Room</span>
+        </button>
+      )}
 
       {/* Warm ivory architectural frame with fixed 16:9 aspect ratio to prevent layout shift */}
       <div className="relative mt-3 aspect-[16/9] w-full overflow-hidden border border-[#231F20]/12 bg-[#F2EFE9]">

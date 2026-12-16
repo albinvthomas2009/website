@@ -23,10 +23,10 @@ export function Footer() {
             className="flex flex-wrap items-center gap-6 text-[16px] font-medium text-white/90"
           >
             <a href="#simulator" className="hover:text-[#C5A36A] transition-colors">
-              3D Apartment
+              Residence
             </a>
             <a href="#configurations" className="hover:text-[#C5A36A] transition-colors">
-              Residences
+              Configurations
             </a>
             <a href="#floor-plan-explorer" className="hover:text-[#C5A36A] transition-colors">
               Floor Plans
