@@ -16,6 +16,7 @@ import {
   type RoomSpecification,
 } from '../data/luminaProject';
 import { formatAreaSqFt } from '../utils/apartmentFilters';
+import { RoomVisualisationPanel } from './RoomVisualisationPanel';
 
 interface FloorPlanExplorerSectionProps {
   selectedVariantId: string;
@@ -165,7 +166,12 @@ export function FloorPlanExplorerSection({
           >
             {(['A', 'B', 'C'] as ApartmentTypeCode[]).map((code) => {
               const isActive = activeVariant.typeCode === code;
-              const bhkLabel = code === 'C' ? '2 BHK' : '3 BHK';
+              const label =
+                code === 'A'
+                  ? 'THE LUMINA — A(1) · 3 BHK'
+                  : code === 'B'
+                    ? 'Type B · 3 BHK'
+                    : 'Type C · 2 BHK';
               return (
                 <button
                   key={code}
@@ -178,7 +184,7 @@ export function FloorPlanExplorerSection({
                       : 'text-[#231F20]/85 hover:bg-[#F2EFE9] hover:text-[#231F20]'
                   }`}
                 >
-                  Type {code} · {bhkLabel}
+                  {label}
                 </button>
               );
             })}
@@ -226,7 +232,7 @@ export function FloorPlanExplorerSection({
         {/* Main Viewer Grid */}
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-12">
           {/* Actual Floor Plan Canvas with Interactive SVG Polygons, Zoom & Pan */}
-          <div className="min-w-0 border border-[#231F20]/12 bg-white lg:col-span-7">
+          <div className="min-w-0 border border-[#231F20]/12 bg-white lg:sticky lg:top-24 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#231F20]/10 px-5 py-3.5">
               <div>
                 <p className="text-[14px] font-semibold text-[#176D68]">
@@ -459,8 +465,63 @@ export function FloorPlanExplorerSection({
             </div>
           </div>
 
-          {/* Selectable Room List & Selected Room Details */}
+          {/* Selected Room Details (with Concept Visualisation) & Selectable Room List */}
           <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
+            {/* Selected Room Details Card */}
+            {selectedRoom && (
+              <div
+                data-testid="selected-room-details"
+                className="border border-[#C5A36A] bg-white p-6"
+              >
+                <p className="text-[14px] font-semibold text-[#176D68]">
+                  Selected Room Details
+                </p>
+                <h4 className="mt-1 font-serif text-[26px] font-bold text-[#231F20]">
+                  {selectedRoom.name}
+                </h4>
+
+                <dl className="mt-4 grid grid-cols-1 gap-3 border-y border-[#231F20]/10 py-4 text-[16px] sm:grid-cols-2 sm:gap-4">
+                  <div>
+                    <dt className="text-[14px] font-medium text-[#44403C]">
+                      Printed Dimensions
+                    </dt>
+                    <dd className="mt-0.5 text-lg font-bold text-[#231F20] tabular-nums">
+                      {selectedRoom.dimensionsCm}
+                      {selectedRoom.widthCm ? ' cm' : ''}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[14px] font-medium text-[#44403C]">
+                      Attached / Notes
+                    </dt>
+                    <dd className="mt-0.5 text-[14px] font-medium leading-relaxed text-[#231F20]">
+                      {selectedRoom.notes ?? 'As shown on floor drawing'}
+                    </dd>
+                  </div>
+                </dl>
+
+                <RoomVisualisationPanel variantId={activeVariant.id} room={selectedRoom} />
+
+                {selectedRoom.isPlannable !== false &&
+                selectedRoom.widthCm &&
+                selectedRoom.heightCm ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpenRoomInPlanner(activeVariant.id, selectedRoom.id)}
+                    className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 bg-[#ED1C2E] px-4 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#C81424] sm:text-[16px]"
+                  >
+                    <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+                    <span>Open {selectedRoom.name} in 2D Furniture Planner</span>
+                  </button>
+                ) : (
+                  <p className="mt-4 text-[14px] font-medium text-[#44403C]">
+                    2D furniture planning is available for living rooms, dining areas, kitchens,
+                    bedrooms, and balconies with printed width and length dimensions.
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="border border-[#231F20]/12 bg-white p-6">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="font-serif text-[26px] font-bold text-[#231F20]">
@@ -489,13 +550,13 @@ export function FloorPlanExplorerSection({
                       role="option"
                       aria-selected={isSelected}
                       onClick={() => setSelectedRoomId(room.id)}
-                      className={`flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors ${
+                      className={`flex min-h-[42px] w-full items-center justify-between gap-3 px-4 py-2 text-left transition-colors ${
                         isSelected
                           ? 'bg-[#176D68] text-white'
                           : 'bg-white text-[#231F20] hover:bg-[#F2EFE9]/70'
                       }`}
                     >
-                      <span className="text-[16px] font-semibold">{room.name}</span>
+                      <span className="text-[15px] font-semibold">{room.name}</span>
                       <span
                         className={`text-[14px] font-semibold tabular-nums ${
                           isSelected ? 'text-white/95' : 'text-[#44403C]'
@@ -509,59 +570,6 @@ export function FloorPlanExplorerSection({
                 })}
               </div>
             </div>
-
-            {/* Selected Room Details Card */}
-            {selectedRoom && (
-              <div
-                data-testid="selected-room-details"
-                className="border border-[#C5A36A] bg-white p-6"
-              >
-                <p className="text-[14px] font-semibold text-[#176D68]">
-                  Selected Room Details
-                </p>
-                <h4 className="mt-1 font-serif text-[26px] font-bold text-[#231F20]">
-                  {selectedRoom.name}
-                </h4>
-
-                <dl className="mt-4 grid grid-cols-2 gap-4 border-y border-[#231F20]/10 py-4 text-[16px]">
-                  <div>
-                    <dt className="text-[14px] font-medium text-[#44403C]">
-                      Printed Dimensions
-                    </dt>
-                    <dd className="mt-0.5 text-lg font-bold text-[#231F20] tabular-nums">
-                      {selectedRoom.dimensionsCm}
-                      {selectedRoom.widthCm ? ' cm' : ''}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[14px] font-medium text-[#44403C]">
-                      Attached / Notes
-                    </dt>
-                    <dd className="mt-0.5 text-[14px] font-medium leading-relaxed text-[#231F20]">
-                      {selectedRoom.notes ?? 'As shown on floor drawing'}
-                    </dd>
-                  </div>
-                </dl>
-
-                {selectedRoom.isPlannable !== false &&
-                selectedRoom.widthCm &&
-                selectedRoom.heightCm ? (
-                  <button
-                    type="button"
-                    onClick={() => onOpenRoomInPlanner(activeVariant.id, selectedRoom.id)}
-                    className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 bg-[#ED1C2E] px-4 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#C81424] sm:text-[16px]"
-                  >
-                    <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-                    <span>Open {selectedRoom.name} in 2D Furniture Planner</span>
-                  </button>
-                ) : (
-                  <p className="mt-4 text-[14px] font-medium text-[#44403C]">
-                    2D furniture planning is available for living rooms, dining areas, kitchens,
-                    bedrooms, and balconies with printed width and length dimensions.
-                  </p>
-                )}
-              </div>
-            )}
           </div>
         </div>
       </div>

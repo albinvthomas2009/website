@@ -19,8 +19,8 @@ interface ApartmentConfigurationsSectionProps {
 }
 
 const FILTER_OPTIONS: { value: ConfigurationFilter; label: string }[] = [
-  { value: 'ALL', label: 'All Types' },
-  { value: 'A', label: 'Type A · 3 BHK' },
+  { value: 'ALL', label: 'All Residences' },
+  { value: 'A', label: 'THE LUMINA — A(1) · 3 BHK' },
   { value: 'B', label: 'Type B · 3 BHK' },
   { value: 'C', label: 'Type C · 2 BHK' },
 ];
@@ -44,11 +44,10 @@ export function ApartmentConfigurationsSection({
               Apartment Configurations
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#231F20] sm:text-[40px] sm:leading-[1.12] text-balance">
-              Residences Across Types A, B & C
+              THE LUMINA — A(1) & Residence Collection
             </h2>
             <p className="mt-3 text-base font-medium leading-relaxed text-[#231F20]/85 sm:text-[17px]">
-              Select a configuration type or expand all floor-specific drawing plates. Type C spans
-              four distinct layouts across the First Floor and Typical Floors 2 to 11.
+              Explore THE LUMINA — A(1) alongside Type B and Type C floor-specific residence plans.
             </p>
           </div>
 

@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ClipboardList,
   Clock,
-  Info,
+  MapPin,
   Plus,
   Trash2,
 } from 'lucide-react';
@@ -11,6 +11,10 @@ import {
   APARTMENT_VARIANTS,
   SAMPLE_BOOKING_UNITS,
 } from '../data/luminaProject';
+import {
+  LUMINA_A1_FLOORS,
+  type LuminaA1FloorCode,
+} from '../data/lumina3DArchitecture';
 import { formatAreaSqFt } from '../utils/apartmentFilters';
 import {
   addSampleUnitToShortlist,
@@ -19,10 +23,15 @@ import {
   removeSampleUnitFromShortlist,
   validateDemoEnquiry,
 } from '../utils/bookingDemoLogic';
+import type { ViewingBookingContext } from '../App';
 
 interface BookingSimulationSectionProps {
   selectedVariantId: string;
   onSelectVariantId: (variantId: string) => void;
+  selectedFloor: LuminaA1FloorCode;
+  onSelectFloor: (floor: LuminaA1FloorCode) => void;
+  bookingContext: ViewingBookingContext | null;
+  onClearBookingContext: () => void;
 }
 
 const INITIAL_FORM: DemoEnquiryFormValues = {
@@ -35,6 +44,10 @@ const INITIAL_FORM: DemoEnquiryFormValues = {
 export function BookingSimulationSection({
   selectedVariantId,
   onSelectVariantId,
+  selectedFloor,
+  onSelectFloor,
+  bookingContext,
+  onClearBookingContext,
 }: BookingSimulationSectionProps) {
   const activeVariant =
     APARTMENT_VARIANTS.find((v) => v.id === selectedVariantId) ?? APARTMENT_VARIANTS[0];
@@ -51,8 +64,18 @@ export function BookingSimulationSection({
     submittedAt: string;
     applicantName: string;
     applicantEmail: string;
+    floorNote: string;
+    roomNote?: string;
     unitLabels: string[];
   } | null>(null);
+
+  useEffect(() => {
+    if (!bookingContext) return;
+    // Automatically prepare THE LUMINA — A(1) sample unit in shortlist when arriving from 3D Room BOOK A VIEWING
+    setShortlistIds((prev) => addSampleUnitToShortlist(prev, 'demo-a-01'));
+    setFormErrors({});
+    setSubmittedDemoRef(null);
+  }, [bookingContext]);
 
   const shortlistedUnits = SAMPLE_BOOKING_UNITS.filter((unit) =>
     shortlistIds.includes(unit.sampleId)
@@ -80,12 +103,16 @@ export function BookingSimulationSection({
     }
 
     setFormErrors({});
-    const referenceCode = `DEMO-LUM-${Math.floor(1000 + Math.random() * 9000)}`;
+    const referenceCode = `LUM-${Math.floor(1000 + Math.random() * 9000)}`;
     setSubmittedDemoRef({
       referenceCode,
       submittedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       applicantName: formValues.fullName.trim(),
       applicantEmail: formValues.email.trim(),
+      floorNote: activeVariant.id === 'type-a-floors-4-12' ? `Floor ${selectedFloor}` : activeVariant.floorRangeLabel,
+      roomNote: bookingContext?.roomName
+        ? `${bookingContext.roomNumber} · ${bookingContext.roomName}`
+        : undefined,
       unitLabels: shortlistedUnits.map((u) => {
         const v = APARTMENT_VARIANTS.find((item) => item.id === u.variantId);
         return `${u.sampleLabel} (${v?.variantTitle ?? ''})`;
@@ -93,6 +120,7 @@ export function BookingSimulationSection({
     });
     setFormValues(INITIAL_FORM);
     setShortlistIds([]);
+    onClearBookingContext();
   }
 
   return (
@@ -101,77 +129,107 @@ export function BookingSimulationSection({
       className="scroll-mt-20 border-b border-[#231F20]/10 bg-white"
     >
       <div className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10 lg:py-20">
-        {/* Header & Demonstration Disclaimer */}
+        {/* Clean Presentation Header */}
         <div className="flex flex-col justify-between gap-6 border-b border-[#231F20]/10 pb-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-[14px] font-semibold tracking-[0.14em] text-[#ED1C2E] uppercase">
-              Demonstration-Only Simulation
+              Private Viewing & Residence Shortlist
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#231F20] sm:text-[40px] sm:leading-[1.12] text-balance">
-              Apartment Shortlist & Enquiry Simulation
+              Book a Viewing
             </h2>
             <p className="mt-3 text-base font-medium leading-relaxed text-[#231F20]/85 sm:text-[17px]">
-              Select a configuration and explore sample unit identifiers to test the shortlist and
-              enquiry workflow.
+              Select your preferred residence, floor level, and shortlist units to request a guided
+              walkthrough of THE LUMINA.
             </p>
           </div>
 
-          <div className="flex items-start gap-2.5 border border-[#ED1C2E]/35 bg-[#F2EFE9]/60 px-4 py-3 text-[14px] font-medium text-[#231F20] lg:max-w-md">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ED1C2E]" aria-hidden="true" />
-            <span>
-              <strong>Demonstration Only:</strong> This interactive demo does not reserve an actual
-              apartment, accept payments, or send a real enquiry to PNR Homes. Sample identifiers and
-              simulated statuses are illustrative only.
-            </span>
-          </div>
+          {bookingContext && (
+            <div
+              data-testid="booking-room-context"
+              className="flex items-center gap-2.5 border border-[#176D68]/35 bg-[#176D68]/6 px-4 py-3 text-[14px] font-semibold text-[#176D68]"
+            >
+              <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                THE LUMINA — A(1) · Floor {bookingContext.floor}
+                {bookingContext.roomName
+                  ? ` · ${bookingContext.roomNumber} ${bookingContext.roomName}`
+                  : ''}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
-          {/* Left Column: Configuration + Sample Units */}
+          {/* Left Column: Configuration + Floor + Units */}
           <div className="min-w-0 space-y-6 lg:col-span-7">
             <div className="border border-[#231F20]/12 bg-[#F2EFE9]/45 p-6">
-              <label
-                htmlFor="booking-config-select"
-                className="block text-[14px] font-semibold text-[#44403C]"
-              >
-                01. Choose Apartment Configuration
-              </label>
-              <select
-                id="booking-config-select"
-                value={activeVariant.id}
-                onChange={(e) => onSelectVariantId(e.target.value)}
-                className="mt-2 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3.5 py-2 text-[16px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
-              >
-                {APARTMENT_VARIANTS.map((variant) => (
-                  <option key={variant.id} value={variant.id}>
-                    {variant.variantTitle} · {variant.bhk} · Super Built-Up{' '}
-                    {formatAreaSqFt(variant.superBuiltUpSqFt)}
-                  </option>
-                ))}
-              </select>
+              <div className="grid gap-4 sm:grid-cols-12">
+                <div className={activeVariant.id === 'type-a-floors-4-12' ? 'sm:col-span-8' : 'sm:col-span-12'}>
+                  <label
+                    htmlFor="booking-config-select"
+                    className="block text-[14px] font-semibold text-[#44403C]"
+                  >
+                    01. Residence Configuration
+                  </label>
+                  <select
+                    id="booking-config-select"
+                    value={activeVariant.id}
+                    onChange={(e) => onSelectVariantId(e.target.value)}
+                    className="mt-2 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3.5 py-2 text-[16px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
+                  >
+                    {APARTMENT_VARIANTS.map((variant) => (
+                      <option key={variant.id} value={variant.id}>
+                        {variant.variantTitle} · {variant.bhk} · Super Built-Up{' '}
+                        {formatAreaSqFt(variant.superBuiltUpSqFt)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {activeVariant.id === 'type-a-floors-4-12' && (
+                  <div className="sm:col-span-4">
+                    <label
+                      htmlFor="booking-floor-select"
+                      className="block text-[14px] font-semibold text-[#44403C]"
+                    >
+                      Preferred Floor
+                    </label>
+                    <select
+                      id="booking-floor-select"
+                      value={selectedFloor}
+                      onChange={(e) => onSelectFloor(e.target.value as LuminaA1FloorCode)}
+                      className="mt-2 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3.5 py-2 text-[16px] font-semibold text-[#231F20] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
+                    >
+                      {LUMINA_A1_FLOORS.map((fl) => (
+                        <option key={fl} value={fl}>
+                          Floor {fl}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
 
               <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[14px] font-medium text-[#44403C] tabular-nums">
                 <span>RERA Carpet: {formatAreaSqFt(activeVariant.reraCarpetSqFt)}</span>
                 <span>Balcony: {formatAreaSqFt(activeVariant.exclusiveBalconySqFt)}</span>
                 <span>Plinth: {formatAreaSqFt(activeVariant.plinthSqFt)}</span>
-                <span>Pricing: Not published (Demo)</span>
               </div>
             </div>
 
             <div className="border border-[#231F20]/12 bg-white p-6">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-serif text-[26px] font-bold text-[#231F20]">
-                  02. Sample Units (Demonstration Data)
+                  02. Select Residence Unit
                 </h3>
-                <span className="text-[14px] font-medium text-[#44403C]">
-                  Illustrative identifiers only
-                </span>
               </div>
 
               <div className="mt-4 divide-y divide-[#231F20]/10 border border-[#231F20]/10">
                 {sampleUnits.map((unit) => {
                   const isShortlisted = shortlistIds.includes(unit.sampleId);
                   const isAvailable = unit.simulatedStatus === 'Simulated Available';
+                  const statusLabel = isAvailable ? 'Available for Viewing' : 'Reserved';
                   return (
                     <div
                       key={unit.sampleId}
@@ -194,11 +252,13 @@ export function BookingSimulationSection({
                             ) : (
                               <Clock className="h-3.5 w-3.5 text-[#C5A36A]" aria-hidden="true" />
                             )}
-                            <span>{unit.simulatedStatus}</span>
+                            <span>{statusLabel}</span>
                           </span>
                         </div>
                         <p className="mt-1 text-[14px] font-medium text-[#44403C]">
-                          {unit.sampleFloorNote} · {activeVariant.drawingLabel}
+                          {activeVariant.id === 'type-a-floors-4-12'
+                            ? `Selected Floor ${selectedFloor} · ${activeVariant.drawingLabel}`
+                            : `${unit.sampleFloorNote} · ${activeVariant.drawingLabel}`}
                         </p>
                       </div>
 
@@ -208,7 +268,7 @@ export function BookingSimulationSection({
                           onClick={() => handleRemoveUnit(unit.sampleId)}
                           className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#176D68] bg-[#176D68]/10 px-3.5 py-1.5 text-[14px] font-semibold text-[#176D68] transition-colors hover:bg-[#176D68] hover:text-white"
                         >
-                          <span>In Shortlist · Remove</span>
+                          <span>Shortlisted · Remove</span>
                         </button>
                       ) : (
                         <button
@@ -218,9 +278,7 @@ export function BookingSimulationSection({
                           className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap bg-[#231F20] px-3.5 py-1.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#176D68] disabled:cursor-not-allowed disabled:bg-[#231F20]/25"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>
-                            {isAvailable ? 'Add to Demo Shortlist' : 'Simulated Hold'}
-                          </span>
+                          <span>{isAvailable ? 'Select Unit' : 'On Hold'}</span>
                         </button>
                       )}
                     </div>
@@ -230,7 +288,7 @@ export function BookingSimulationSection({
             </div>
           </div>
 
-          {/* Right Column: Shortlist Review + Demo Enquiry Form */}
+          {/* Right Column: Shortlist Review + Viewing Request Form */}
           <div className="min-w-0 border border-[#231F20]/12 bg-[#F2EFE9]/45 p-6 lg:col-span-5">
             {submittedDemoRef ? (
               <div
@@ -240,32 +298,34 @@ export function BookingSimulationSection({
                 <div className="flex items-center gap-2 text-[#176D68]">
                   <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                   <h3 className="font-serif text-[26px] font-bold text-[#231F20]">
-                    Demo Enquiry Recorded
+                    Viewing Request Recorded
                   </h3>
                 </div>
                 <p className="text-[16px] font-medium leading-relaxed text-[#231F20]/85">
-                  Thank you, <strong>{submittedDemoRef.applicantName}</strong>. Your simulated
-                  enquiry ({submittedDemoRef.referenceCode}) was logged locally for demonstration at{' '}
-                  {submittedDemoRef.submittedAt}.
+                  Thank you, <strong>{submittedDemoRef.applicantName}</strong>. Reference{' '}
+                  <strong>{submittedDemoRef.referenceCode}</strong> ({submittedDemoRef.floorNote}
+                  {submittedDemoRef.roomNote ? ` · ${submittedDemoRef.roomNote}` : ''}) recorded
+                  at {submittedDemoRef.submittedAt}.
                 </p>
                 <div className="border-y border-[#231F20]/10 py-3 text-[14px]">
-                  <p className="font-semibold text-[#44403C]">Shortlisted Sample Units:</p>
+                  <p className="font-semibold text-[#44403C]">Selected Residences:</p>
                   <ul className="mt-2 space-y-1 font-medium text-[#231F20]">
                     {submittedDemoRef.unitLabels.map((label) => (
                       <li key={label}>· {label}</li>
                     ))}
                   </ul>
                 </div>
+                {/* Single discreet demonstration notice at final confirmation */}
                 <p className="text-[13px] font-medium leading-relaxed text-[#44403C]">
-                  Demonstration notice: This simulation does not reserve an actual apartment, accept
-                  payments, or send a real enquiry to PNR Homes.
+                  This is a demonstration request and has not been submitted as a confirmed
+                  reservation.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSubmittedDemoRef(null)}
                   className="inline-flex min-h-[44px] w-full items-center justify-center bg-[#231F20] px-4 py-2 text-[15px] font-semibold text-white transition-colors hover:bg-[#176D68]"
                 >
-                  Start Another Demo Selection
+                  New Viewing Request
                 </button>
               </div>
             ) : (
@@ -273,7 +333,7 @@ export function BookingSimulationSection({
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-serif text-[26px] font-bold text-[#231F20]">
-                      03. Shortlist & Demo Enquiry
+                      03. Viewing Request
                     </h3>
                     <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#176D68] tabular-nums">
                       <ClipboardList className="h-4 w-4" aria-hidden="true" />
@@ -283,12 +343,11 @@ export function BookingSimulationSection({
 
                   {shortlistedUnits.length === 0 ? (
                     <div className="mt-3 border border-dashed border-[#231F20]/25 bg-white p-4 text-[14px] font-medium text-[#44403C]">
-                      No sample units shortlisted yet. Add a sample unit from the list to preview
-                      your enquiry summary.
+                      Select an apartment unit on the left to prepare your viewing request.
                     </div>
                   ) : (
                     <ul
-                      aria-label="Shortlisted sample units"
+                      aria-label="Shortlisted units"
                       className="mt-3 divide-y divide-[#231F20]/10 border border-[#231F20]/12 bg-white"
                     >
                       {shortlistedUnits.map((unit) => {
@@ -303,7 +362,10 @@ export function BookingSimulationSection({
                             <div>
                               <p className="font-semibold text-[#231F20]">{unit.sampleLabel}</p>
                               <p className="font-medium text-[#44403C]">
-                                {unitVariant?.variantTitle} · {unit.simulatedStatus}
+                                {unitVariant?.variantTitle}
+                                {unitVariant?.id === 'type-a-floors-4-12'
+                                  ? ` · Floor ${selectedFloor}`
+                                  : ''}
                               </p>
                             </div>
                             <button
@@ -405,7 +467,7 @@ export function BookingSimulationSection({
                       htmlFor="demo-notes"
                       className="block text-[14px] font-semibold text-[#231F20]"
                     >
-                      Optional Notes
+                      Preferred Viewing Notes
                     </label>
                     <textarea
                       id="demo-notes"
@@ -414,7 +476,7 @@ export function BookingSimulationSection({
                       onChange={(e) =>
                         setFormValues((prev) => ({ ...prev, notes: e.target.value }))
                       }
-                      placeholder="Preferred callback window or questions"
+                      placeholder="Preferred date or questions"
                       className="mt-1 w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[16px] font-medium text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68]"
                     />
                   </div>
@@ -424,12 +486,8 @@ export function BookingSimulationSection({
                   type="submit"
                   className="inline-flex min-h-[48px] w-full items-center justify-center bg-[#ED1C2E] px-5 py-2.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#C81424] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231F20]"
                 >
-                  Submit Demo Enquiry
+                  Request Private Viewing
                 </button>
-                <p className="text-[13px] font-medium leading-relaxed text-[#44403C]">
-                  Client preview only: submitting this form does not reserve an actual apartment,
-                  accept payments, or send a real enquiry to PNR Homes.
-                </p>
               </form>
             )}
           </div>

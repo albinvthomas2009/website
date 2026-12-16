@@ -226,6 +226,31 @@ export function Building3DExplorer({
     };
   }, [modelGlbAvailable, modelGlbPath]);
 
+  if (!modelGlbAvailable) {
+    return (
+      <div
+        data-testid="building-3d-explorer"
+        className="mt-6 border border-[#C5A36A]/65 bg-white p-5"
+      >
+        <div className="flex items-center gap-2 text-[14px] font-semibold text-[#176D68]">
+          <Layers className="h-4 w-4" aria-hidden="true" />
+          <span>THE LUMINA — Tower Profile</span>
+        </div>
+        <p className="mt-2.5 text-[15px] font-medium leading-relaxed text-[#231F20]/85">
+          Twelve residential stories set above dedicated basement and ground arrival levels,
+          crowned by an open sky recreation terrace.
+        </p>
+        <a
+          href="#simulator"
+          className="mt-4 inline-flex min-h-[40px] items-center gap-2 bg-[#231F20] px-4 py-2 text-[14px] font-semibold text-white transition-colors hover:bg-[#176D68]"
+        >
+          <Box className="h-4 w-4" aria-hidden="true" />
+          <span>Open 3D Apartment Simulator</span>
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div
       data-testid="building-3d-explorer"
@@ -234,63 +259,42 @@ export function Building3DExplorer({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#231F20]/10 px-5 py-3.5">
         <div className="flex items-center gap-2 text-[14px] font-semibold text-[#231F20]">
           <Box className="h-4 w-4 text-[#176D68]" aria-hidden="true" />
-          <span>3D Architectural Model Viewport</span>
+          <span>Tower 3D View</span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#176D68]">
-            {loadState === 'ready' ? (
-              <>
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>GLB Model Active</span>
-              </>
-            ) : (
-              <>
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>GLB Pipeline Ready</span>
-              </>
-            )}
-          </span>
-
           {loadState === 'ready' && (
-            <button
-              type="button"
-              onClick={() => resetViewRef.current?.()}
-              className="inline-flex min-h-[32px] items-center gap-1 border border-[#231F20]/20 px-2.5 py-1 text-[13px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              <span>Reset Camera</span>
-            </button>
+            <>
+              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#176D68]">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Ready</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => resetViewRef.current?.()}
+                className="inline-flex min-h-[32px] items-center gap-1 border border-[#231F20]/20 px-2.5 py-1 text-[13px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <span>Reset Camera</span>
+              </button>
+            </>
           )}
         </div>
       </div>
 
-      {modelGlbAvailable ? (
-        <div className="relative h-[320px] w-full bg-[#F2EFE9]">
-          <div ref={mountRef} className="h-full w-full" />
-          {loadState === 'loading' && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#F2EFE9]/90 px-6 text-center text-sm font-medium text-[#231F20]">
-              Loading supplied architectural 3D GLB asset…
-            </div>
-          )}
-          {loadState === 'error' && (
-            <div className="absolute inset-0 flex items-center justify-center bg-[#F2EFE9] px-6 text-center text-sm font-medium text-[#ED1C2E]">
-              {errorDetail}
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="p-5">
-          <p className="text-[15px] font-medium leading-relaxed text-[#231F20]/85">
-            The interactive Three.js viewer (<code className="font-mono text-[13px] font-semibold text-[#176D68]">GLTFLoader</code> +{' '}
-            <code className="font-mono text-[13px] font-semibold text-[#176D68]">OrbitControls</code>) is wired and awaiting the supplied architectural GLB file at{' '}
-            <code className="font-mono text-[13px] text-[#44403C]">{modelGlbPath}</code>.
-          </p>
-          <p className="mt-2.5 text-[14px] font-medium leading-relaxed text-[#44403C]">
-            In accordance with drawing verification standards, no synthetic or placeholder 3D building mesh is generated. Meanwhile, review the supplied exterior walkthrough video above and the verified floor-by-floor architectural stack beside this panel.
-          </p>
-        </div>
-      )}
+      <div className="relative h-[320px] w-full bg-[#F2EFE9]">
+        <div ref={mountRef} className="h-full w-full" />
+        {loadState === 'loading' && (
+          <div className="absolute inset-0 flex items-center justify-center bg-[#F2EFE9]/90 px-6 text-center text-sm font-medium text-[#231F20]">
+            Loading architectural 3D tower model…
+          </div>
+        )}
+        {loadState === 'error' && (
+          <div className="absolute inset-0 flex items-center justify-center bg-[#F2EFE9] px-6 text-center text-sm font-medium text-[#ED1C2E]">
+            {errorDetail}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

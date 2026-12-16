@@ -14,7 +14,7 @@ export function Footer() {
               />
             </div>
             <p className="text-[14px] font-medium text-white/80">
-              {LUMINA_BRAND.projectName} · Interactive Architectural Showcase & Client Demonstration
+              {LUMINA_BRAND.projectName} · Interactive Architectural Showcase
             </p>
           </div>
 
@@ -22,28 +22,27 @@ export function Footer() {
             aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-6 text-[16px] font-medium text-white/90"
           >
+            <a href="#simulator" className="hover:text-[#C5A36A] transition-colors">
+              3D Apartment
+            </a>
             <a href="#configurations" className="hover:text-[#C5A36A] transition-colors">
               Residences
             </a>
             <a href="#floor-plan-explorer" className="hover:text-[#C5A36A] transition-colors">
               Floor Plans
             </a>
-            <a href="#compare" className="hover:text-[#C5A36A] transition-colors">
-              Compare
-            </a>
             <a href="#space-planner" className="hover:text-[#C5A36A] transition-colors">
               Space Planner
             </a>
             <a href="#booking-demo" className="hover:text-[#C5A36A] transition-colors">
-              Booking Demo
+              Book Viewing
             </a>
           </nav>
         </div>
 
         <div className="mt-6 flex flex-col justify-between gap-3 text-[14px] text-white/75 sm:flex-row sm:items-center">
           <p>
-            Architectural figures transcribed from supplied PNR Homes drawings. Pricing,
-            availability, possession dates, and RERA registration numbers are pending official release.
+            THE LUMINA by {LUMINA_BRAND.companyName} — Architectural dimensions and residence layouts.
           </p>
           <p className="shrink-0 font-medium">&copy; {new Date().getFullYear()} {LUMINA_BRAND.companyName}</p>
         </div>

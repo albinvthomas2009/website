@@ -29,15 +29,14 @@ export function ProjectOverviewSection() {
           <div className="flex flex-col justify-between lg:col-span-6">
             <div>
               <p className="text-[14px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
-                Project Documentation
+                Architectural Overview
               </p>
               <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#231F20] sm:text-[40px] sm:leading-[1.12] text-balance">
-                Architectural Accuracy & Transparent Disclosures
+                Designed Around Natural Light & Precision
               </h2>
               <p className="mt-4 text-base font-medium leading-[1.7] text-[#231F20]/85 sm:text-[17px]">
-                All floor-plate dimensions, RERA carpet metrics, exclusive balcony areas, plinth figures,
-                and super built-up areas in this showcase are transcribed directly from the 11 supplied
-                architectural PDF drawing sheets.
+                Every floor plate, RERA carpet dimension, balcony, plinth, and super built-up
+                figure reflects PNR Homes&apos; architectural drawings for THE LUMINA.
               </p>
             </div>
 
@@ -45,11 +44,11 @@ export function ProjectOverviewSection() {
               <div className="border border-[#231F20]/10 bg-white p-5">
                 <div className="flex items-center gap-2 text-[14px] font-semibold text-[#176D68]">
                   <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Verified in Architectural Plans</span>
+                  <span>Architectural Highlights</span>
                 </div>
                 <ul className="mt-3 space-y-2.5 text-[16px] font-medium leading-relaxed text-[#231F20]/85">
                   <li>· {LUMINA_PROJECT_OVERVIEW.buildingStructure}</li>
-                  <li>· 6 verified apartment drawing plates across 11 PDF sheets</li>
+                  <li>· Cross-ventilated corner layouts with exclusive balconies</li>
                   <li>· {LUMINA_PROJECT_OVERVIEW.sustainabilityNote}</li>
                 </ul>
               </div>
@@ -57,7 +56,7 @@ export function ProjectOverviewSection() {
               <div className="border border-[#231F20]/10 bg-white p-5">
                 <div className="flex items-center gap-2 text-[14px] font-semibold text-[#44403C]">
                   <Info className="h-4 w-4 text-[#C5A36A]" aria-hidden="true" />
-                  <span>Placeholder / Pending Details</span>
+                  <span>Key Specifications</span>
                 </div>
                 <dl className="mt-3 space-y-2 text-[14px]">
                   {PENDING_PROJECT_DISCLOSURES.map((item) => (

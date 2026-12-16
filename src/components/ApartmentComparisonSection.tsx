@@ -83,7 +83,7 @@ export function ApartmentComparisonSection({
           </h2>
           <p className="mt-3 text-base font-medium leading-relaxed text-[#231F20]/85 sm:text-[17px]">
             Contrast bedroom layouts, verified area bars, floor ranges, and original floor-plan
-            drawings across Types A, B, and all Type C variants.
+            drawings across THE LUMINA — A(1), Type B, and Type C.
           </p>
         </div>
 

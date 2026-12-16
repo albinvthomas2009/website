@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Grid3X3,
-  Info,
   Plus,
   RotateCcw,
   RotateCw,
@@ -331,7 +330,7 @@ export function SpacePlannerSection({
       className="scroll-mt-20 border-b border-[#231F20]/10 bg-[#F2EFE9]"
     >
       <div className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10 lg:py-20">
-        <div className="flex flex-col justify-between gap-6 border-b border-[#231F20]/10 pb-8 lg:flex-row lg:items-end">
+        <div className="border-b border-[#231F20]/10 pb-8">
           <div className="max-w-2xl">
             <p className="text-[14px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
               2D Space Planner
@@ -341,17 +340,8 @@ export function SpacePlannerSection({
             </h2>
             <p className="mt-3 text-base font-medium leading-relaxed text-[#231F20]/85 sm:text-[17px]">
               Arrange furniture inside the documented room dimensions (in cm) with {SNAP_GRID_CM}{' '}
-              cm grid snapping, non-overlapping collision checks, wall boundary constraints, and
-              full undo support.
+              cm grid snapping, collision prevention, and wall boundary constraints.
             </p>
-          </div>
-
-          <div className="flex items-start gap-2.5 border border-[#C5A36A] bg-white px-4 py-3 text-[14px] font-medium text-[#231F20]/85 lg:max-w-sm">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#C5A36A]" aria-hidden="true" />
-            <span>
-              Conceptual planning tool only. Furniture arrangements are illustrative and not
-              architect-approved designs.
-            </span>
           </div>
         </div>
 

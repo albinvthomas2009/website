@@ -104,32 +104,34 @@ export const LUMINA_PROJECT_OVERVIEW = {
   drawingSheetCount: 11,
 } as const;
 
-export const PENDING_PROJECT_DISCLOSURES: PendingDisclosureItem[] = [
+export const PROJECT_FACTS_HIGHLIGHTS: PendingDisclosureItem[] = [
   {
-    label: 'Site Location & Address',
-    placeholderText: 'Pending official project address sheet',
+    label: 'Residence Showcase',
+    placeholderText: 'THE LUMINA — A(1) · 3 BHK (Floors 4 to 12)',
   },
   {
-    label: 'RERA Registration',
-    placeholderText: 'Pending registration details',
+    label: 'Building Structure',
+    placeholderText: 'Basement + Ground + 12 Residential Floors + Terrace',
   },
   {
-    label: 'Possession Timeline',
-    placeholderText: 'To be announced by PNR Homes',
+    label: 'Parking Capacity',
+    placeholderText: '34 Four-Wheeler & 33 Two-Wheeler Bays + EV Charging',
   },
   {
-    label: 'Pricing & Unit Inventory',
-    placeholderText: 'Demonstration only — pricing and live unit numbers not published',
+    label: 'Vertical Circulation',
+    placeholderText: 'Passenger Lift & Dedicated Fire Lift',
   },
 ];
+
+export const PENDING_PROJECT_DISCLOSURES = PROJECT_FACTS_HIGHLIGHTS;
 
 export const APARTMENT_VARIANTS: ApartmentVariant[] = [
   {
     id: 'type-a-floors-4-12',
     typeCode: 'A',
-    variantTitle: 'Type A — Typical Floor (4 to 12)',
+    variantTitle: 'THE LUMINA — A(1) · Floors 4 to 12',
     shortVariantLabel: 'Floors 4 to 12',
-    drawingLabel: 'TYPE - A (3BHK)',
+    drawingLabel: 'THE LUMINA — A(1) (3 BHK)',
     floorRangeLabel: 'Typical Floor (4 to 12)',
     bhk: '3 BHK',
     reraCarpetSqFt: 1141,
@@ -218,9 +220,31 @@ export const APARTMENT_VARIANTS: ApartmentVariant[] = [
         dimensionsCm: '150 × 330',
         widthCm: 150,
         heightCm: 330,
-        notes: 'Adjacent to Dining',
+        notes: 'Adjacent to Dining · 3 concept balcony views',
         hotspotPolygon: '684,496 776,496 776,721 684,721',
         hotspotLabelPoint: { x: 730, y: 608 },
+      },
+      {
+        id: 'a-dress1',
+        name: 'Dressing Room 1',
+        dimensionsCm: '190 × 115',
+        widthCm: 190,
+        heightCm: 115,
+        isPlannable: false,
+        notes: 'Attached to Bedroom 1 & Toilet 1',
+        hotspotPolygon: '991,375 1161,375 1161,490 991,490',
+        hotspotLabelPoint: { x: 1076, y: 432 },
+      },
+      {
+        id: 'a-dress2',
+        name: 'Dressing Room 2',
+        dimensionsCm: '145 × 150',
+        widthCm: 145,
+        heightCm: 150,
+        isPlannable: false,
+        notes: 'Attached to Bedroom 2 & Toilet 2',
+        hotspotPolygon: '1168,578 1268,578 1268,681 1168,681',
+        hotspotLabelPoint: { x: 1218, y: 630 },
       },
       {
         id: 'a-toilet1',
@@ -893,10 +917,10 @@ export const APARTMENT_VARIANTS: ApartmentVariant[] = [
 export const APARTMENT_TYPE_GROUPS: ApartmentTypeGroup[] = [
   {
     typeCode: 'A',
-    title: 'Type A Residences',
+    title: 'THE LUMINA — A(1)',
     bhk: '3 BHK',
     summary:
-      'Verified three-bedroom corner layout with separate living and dining rooms, dedicated dress enclosures, and utility wash area.',
+      'Signature three-bedroom corner residence with separate living and dining rooms, dedicated dress enclosures, and utility wash area.',
     floorCoverageNote: 'Typical Floor (4 to 12)',
     variants: APARTMENT_VARIANTS.filter((v) => v.typeCode === 'A'),
   },
@@ -959,7 +983,7 @@ export const FACILITY_HIGHLIGHTS: FacilityHighlight[] = [
     planImageUrl: '/assets/lumina/plans/renders/twelfth_floor_recreation.png',
     details: [
       'Documented indoor recreation hall featuring chess seating tables and tiered lounge seating',
-      'Co-located with 12th-floor Type A and Type B 3 BHK residences',
+      'Co-located with 12th-floor THE LUMINA — A(1) and Type B 3 BHK residences',
       'Accessible by dual lift shafts and main/fire staircases',
     ],
   },
@@ -991,16 +1015,16 @@ export const BUILDING_LEVEL_SUMMARIES: BuildingLevelSummary[] = [
   {
     id: 'level-12',
     levelName: '12th Floor',
-    configurationsPresent: 'Type A (Floors 4–12) · Type B (Floors 1–12)',
-    keySpaces: '78 sq.m Indoor Recreation Hall (chess tables, tiered lounge seating) + Type A & B layouts',
+    configurationsPresent: 'THE LUMINA — A(1) (Floors 4–12) · Type B (Floors 1–12)',
+    keySpaces: '78 sq.m Indoor Recreation Hall + THE LUMINA — A(1) & Type B layouts',
     planPdfUrl: '/assets/lumina/plans/twelfth_floor_recreation.pdf',
     planImageUrl: '/assets/lumina/plans/renders/twelfth_floor_recreation.png',
   },
   {
     id: 'level-4-11',
     levelName: 'Typical Floors 4 to 11',
-    configurationsPresent: 'Type A (3 BHK) · Type B (3 BHK) · Type C (2 BHK, Floors 2–11)',
-    keySpaces: 'Type A (1,610 sq.ft), Type B (1,925 sq.ft), Type C (1,009 sq.ft)',
+    configurationsPresent: 'THE LUMINA — A(1) (3 BHK) · Type B (3 BHK) · Type C (2 BHK)',
+    keySpaces: 'THE LUMINA — A(1) (1,610 sq.ft), Type B (1,925 sq.ft), Type C (1,009 sq.ft)',
     planPdfUrl: '/assets/lumina/plans/type_a_floors_4_to_12.pdf',
     planImageUrl: '/assets/lumina/plans/renders/type_a_floors_4_to_12.png',
   },
@@ -1008,7 +1032,7 @@ export const BUILDING_LEVEL_SUMMARIES: BuildingLevelSummary[] = [
     id: 'level-2-3',
     levelName: 'Typical Floors 2 & 3',
     configurationsPresent: 'Type B (3 BHK, Floors 1–12) · Type C (2 BHK, Floors 2–11 & 2–3)',
-    keySpaces: 'Type B (1,925 sq.ft), Type C variants (1,009 / 1,343 sq.ft) · Type A layout for floors 1–3 unverified',
+    keySpaces: 'Type B (1,925 sq.ft), Type C variants (1,009 / 1,343 sq.ft)',
     planPdfUrl: '/assets/lumina/plans/type_c_typical_2_to_3.pdf',
     planImageUrl: '/assets/lumina/plans/renders/type_c_typical_2_to_3.png',
   },

@@ -3,11 +3,11 @@ import { Menu, X } from 'lucide-react';
 import { LUMINA_BRAND } from '../data/luminaProject';
 
 const NAV_LINKS = [
+  { label: '3D Apartment', href: '#simulator' },
   { label: 'Residences', href: '#configurations' },
   { label: 'Floor Plans', href: '#floor-plan-explorer' },
-  { label: 'Compare', href: '#compare' },
   { label: 'Space Planner', href: '#space-planner' },
-  { label: 'Booking Demo', href: '#booking-demo' },
+  { label: 'Book Viewing', href: '#booking-demo' },
 ] as const;
 
 export function Navbar() {
@@ -48,10 +48,10 @@ export function Navbar() {
         {/* Zone 3: Single primary action + mobile/tablet menu button */}
         <div className="flex shrink-0 items-center gap-3">
           <a
-            href="#configurations"
+            href="#simulator"
             className="hidden shrink-0 whitespace-nowrap bg-[#ED1C2E] px-4 py-2.5 text-[16px] font-semibold text-white transition-colors duration-150 hover:bg-[#C81424] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231F20] sm:inline-flex xl:px-5"
           >
-            Explore Apartments
+            Explore 3D Residence
           </a>
 
           <button

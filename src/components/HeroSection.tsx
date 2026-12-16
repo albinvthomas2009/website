@@ -58,10 +58,10 @@ export function HeroSection() {
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
-                href="#configurations"
+                href="#simulator"
                 className="inline-flex min-h-[48px] items-center gap-2.5 whitespace-nowrap bg-[#ED1C2E] px-6 py-3 text-[16px] font-semibold text-white transition-colors duration-150 hover:bg-[#C81424] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231F20]"
               >
-                <span>Explore Apartments</span>
+                <span>Explore 3D Apartment</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
 
@@ -131,9 +131,9 @@ export function HeroSection() {
             </p>
           </div>
           <div className="p-5">
-            <p className="text-[14px] font-medium text-[#44403C]">Apartment Types</p>
+            <p className="text-[14px] font-medium text-[#44403C]">Residences</p>
             <p className="mt-1.5 text-[16px] font-semibold text-[#231F20]">
-              Type A & B (3 BHK) · Type C (2 BHK)
+              THE LUMINA — A(1) & Type B (3 BHK) · Type C (2 BHK)
             </p>
           </div>
           <div className="p-5">
