@@ -232,13 +232,13 @@ export function Building3DExplorer({
       className="mt-6 border border-[#C5A36A]/65 bg-white"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#231F20]/10 px-5 py-3.5">
-        <div className="flex items-center gap-2 text-[13px] font-bold text-[#231F20]">
+        <div className="flex items-center gap-2 text-[14px] font-semibold text-[#231F20]">
           <Box className="h-4 w-4 text-[#176D68]" aria-hidden="true" />
           <span>3D Architectural Model Viewport</span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#176D68]">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#176D68]">
             {loadState === 'ready' ? (
               <>
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -256,7 +256,7 @@ export function Building3DExplorer({
             <button
               type="button"
               onClick={() => resetViewRef.current?.()}
-              className="inline-flex min-h-[32px] items-center gap-1 border border-[#231F20]/20 px-2.5 py-1 text-xs font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
+              className="inline-flex min-h-[32px] items-center gap-1 border border-[#231F20]/20 px-2.5 py-1 text-[13px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               <span>Reset Camera</span>
@@ -281,12 +281,12 @@ export function Building3DExplorer({
         </div>
       ) : (
         <div className="p-5">
-          <p className="text-sm font-medium leading-relaxed text-[#231F20]/85">
-            The interactive Three.js viewer (<code className="font-mono text-xs font-semibold text-[#176D68]">GLTFLoader</code> +{' '}
-            <code className="font-mono text-xs font-semibold text-[#176D68]">OrbitControls</code>) is wired and awaiting the supplied architectural GLB file at{' '}
-            <code className="font-mono text-xs text-[#44403C]">{modelGlbPath}</code>.
+          <p className="text-[15px] font-medium leading-relaxed text-[#231F20]/85">
+            The interactive Three.js viewer (<code className="font-mono text-[13px] font-semibold text-[#176D68]">GLTFLoader</code> +{' '}
+            <code className="font-mono text-[13px] font-semibold text-[#176D68]">OrbitControls</code>) is wired and awaiting the supplied architectural GLB file at{' '}
+            <code className="font-mono text-[13px] text-[#44403C]">{modelGlbPath}</code>.
           </p>
-          <p className="mt-2.5 text-[13px] font-medium leading-relaxed text-[#44403C]">
+          <p className="mt-2.5 text-[14px] font-medium leading-relaxed text-[#44403C]">
             In accordance with drawing verification standards, no synthetic or placeholder 3D building mesh is generated. Meanwhile, review the supplied exterior walkthrough video above and the verified floor-by-floor architectural stack beside this panel.
           </p>
         </div>

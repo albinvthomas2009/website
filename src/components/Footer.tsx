@@ -13,14 +13,14 @@ export function Footer() {
                 className="h-8 w-auto object-contain"
               />
             </div>
-            <p className="text-[13px] font-medium text-white/80">
+            <p className="text-[14px] font-medium text-white/80">
               {LUMINA_BRAND.projectName} · Interactive Architectural Showcase & Client Demonstration
             </p>
           </div>
 
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-6 text-sm font-medium text-white/90"
+            className="flex flex-wrap items-center gap-6 text-[16px] font-medium text-white/90"
           >
             <a href="#configurations" className="hover:text-[#C5A36A] transition-colors">
               Residences
@@ -40,7 +40,7 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-6 flex flex-col justify-between gap-3 text-[13px] text-white/75 sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col justify-between gap-3 text-[14px] text-white/75 sm:flex-row sm:items-center">
           <p>
             Architectural figures transcribed from supplied PNR Homes drawings. Pricing,
             availability, possession dates, and RERA registration numbers are pending official release.

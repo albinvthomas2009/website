@@ -75,7 +75,7 @@ export function ApartmentComparisonSection({
     >
       <div className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10 lg:py-20">
         <div className="max-w-2xl">
-          <p className="text-[13px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
+          <p className="text-[14px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
             Side-by-Side Comparison
           </p>
           <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#231F20] sm:text-[40px] sm:leading-[1.12] text-balance">
@@ -89,10 +89,10 @@ export function ApartmentComparisonSection({
 
         {/* Selector Controls */}
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
-          <div className="border border-[#231F20]/12 bg-[#F2EFE9]/55 p-5">
+          <div className="min-w-0 border border-[#231F20]/12 bg-[#F2EFE9]/55 p-5">
             <label
               htmlFor="compare-left-select"
-              className="block text-[13px] font-semibold text-[#44403C]"
+              className="block text-[14px] font-semibold text-[#44403C]"
             >
               Configuration A (Baseline)
             </label>
@@ -100,7 +100,7 @@ export function ApartmentComparisonSection({
               id="compare-left-select"
               value={leftVariant.id}
               onChange={(e) => setLeftId(e.target.value)}
-              className="mt-2 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3.5 py-2 text-[15px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
+              className="mt-2 min-h-[44px] w-full max-w-full border border-[#231F20]/20 bg-white px-3.5 py-2 text-[16px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
             >
               {APARTMENT_VARIANTS.map((variant) => (
                 <option key={variant.id} value={variant.id}>
@@ -110,10 +110,10 @@ export function ApartmentComparisonSection({
             </select>
           </div>
 
-          <div className="border border-[#231F20]/12 bg-[#F2EFE9]/55 p-5">
+          <div className="min-w-0 border border-[#231F20]/12 bg-[#F2EFE9]/55 p-5">
             <label
               htmlFor="compare-right-select"
-              className="block text-[13px] font-semibold text-[#44403C]"
+              className="block text-[14px] font-semibold text-[#44403C]"
             >
               Configuration B (Comparison)
             </label>
@@ -121,7 +121,7 @@ export function ApartmentComparisonSection({
               id="compare-right-select"
               value={rightVariant.id}
               onChange={(e) => setRightId(e.target.value)}
-              className="mt-2 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3.5 py-2 text-[15px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
+              className="mt-2 min-h-[44px] w-full max-w-full border border-[#231F20]/20 bg-white px-3.5 py-2 text-[16px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
             >
               {APARTMENT_VARIANTS.map((variant) => (
                 <option key={variant.id} value={variant.id}>
@@ -141,7 +141,7 @@ export function ApartmentComparisonSection({
             <h3 className="font-serif text-2xl font-bold text-[#231F20]">
               Visual Area Comparison
             </h3>
-            <div className="flex flex-wrap items-center gap-5 text-[13px] font-semibold">
+            <div className="flex flex-wrap items-center gap-5 text-[14px] font-semibold">
               <span className="inline-flex items-center gap-2 text-[#231F20]">
                 <span className="h-3 w-3 bg-[#231F20]" aria-hidden="true" />
                 <span>A: {leftVariant.variantTitle}</span>
@@ -167,17 +167,17 @@ export function ApartmentComparisonSection({
                   className="border border-[#231F20]/10 bg-white p-4"
                 >
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-bold text-[#231F20]">{metric.label}</span>
-                    <span className="text-[13px] font-bold text-[#176D68] tabular-nums">
+                    <span className="text-[15px] font-semibold text-[#231F20]">{metric.label}</span>
+                    <span className="text-[14px] font-semibold text-[#176D68] tabular-nums">
                       {delta}
                     </span>
                   </div>
 
                   <div className="mt-3 space-y-2.5">
                     <div>
-                      <div className="mb-1 flex justify-between text-[13px] font-semibold tabular-nums">
+                      <div className="mb-1 flex justify-between text-[14px] font-medium tabular-nums">
                         <span className="text-[#44403C]">Config A</span>
-                        <span className="text-[#231F20]">{formatAreaSqFt(metric.leftVal)}</span>
+                        <span className="font-semibold text-[#231F20]">{formatAreaSqFt(metric.leftVal)}</span>
                       </div>
                       <div className="h-2.5 w-full bg-[#F2EFE9]">
                         <div
@@ -188,9 +188,9 @@ export function ApartmentComparisonSection({
                     </div>
 
                     <div>
-                      <div className="mb-1 flex justify-between text-[13px] font-semibold tabular-nums">
+                      <div className="mb-1 flex justify-between text-[14px] font-medium tabular-nums">
                         <span className="text-[#176D68]">Config B</span>
-                        <span className="text-[#176D68]">{formatAreaSqFt(metric.rightVal)}</span>
+                        <span className="font-semibold text-[#176D68]">{formatAreaSqFt(metric.rightVal)}</span>
                       </div>
                       <div className="h-2.5 w-full bg-[#F2EFE9]">
                         <div
@@ -208,10 +208,10 @@ export function ApartmentComparisonSection({
 
         {/* Comparison Table */}
         <div className="mt-8 overflow-x-auto border border-[#231F20]/12">
-          <table className="w-full min-w-[640px] border-collapse text-left text-[15px]">
+          <table className="w-full min-w-[640px] border-collapse text-left text-[16px]">
             <thead>
               <tr className="border-b border-[#231F20]/12 bg-[#F2EFE9]">
-                <th className="px-5 py-4 text-[13px] font-bold text-[#44403C]">
+                <th className="px-5 py-4 text-[14px] font-semibold text-[#44403C]">
                   Verified Metric
                 </th>
                 <th className="px-5 py-4 font-serif text-xl font-bold text-[#231F20]">
@@ -220,7 +220,7 @@ export function ApartmentComparisonSection({
                 <th className="px-5 py-4 font-serif text-xl font-bold text-[#231F20]">
                   {rightVariant.variantTitle}
                 </th>
-                <th className="px-5 py-4 text-[13px] font-bold text-[#176D68]">
+                <th className="px-5 py-4 text-[14px] font-semibold text-[#176D68]">
                   Difference (B vs A)
                 </th>
               </tr>
@@ -228,16 +228,16 @@ export function ApartmentComparisonSection({
             <tbody className="divide-y divide-[#231F20]/10">
               {comparisonRows.map((row) => (
                 <tr key={row.label} className="bg-white">
-                  <td className="px-5 py-3.5 text-[13px] font-semibold text-[#44403C]">
+                  <td className="px-5 py-3.5 text-[14px] font-medium text-[#44403C]">
                     {row.label}
                   </td>
-                  <td className="px-5 py-3.5 text-base font-bold text-[#231F20] tabular-nums">
+                  <td className="px-5 py-3.5 text-base font-semibold text-[#231F20] tabular-nums">
                     {row.leftValue}
                   </td>
-                  <td className="px-5 py-3.5 text-base font-bold text-[#231F20] tabular-nums">
+                  <td className="px-5 py-3.5 text-base font-semibold text-[#231F20] tabular-nums">
                     {row.rightValue}
                   </td>
-                  <td className="px-5 py-3.5 text-[13px] font-bold text-[#176D68] tabular-nums">
+                  <td className="px-5 py-3.5 text-[14px] font-semibold text-[#176D68] tabular-nums">
                     {row.delta}
                   </td>
                 </tr>
@@ -251,11 +251,11 @@ export function ApartmentComparisonSection({
           {[leftVariant, rightVariant].map((variant, idx) => (
             <div
               key={`${variant.id}-${idx}`}
-              className="flex flex-col border border-[#231F20]/12 bg-white"
+              className="flex min-w-0 flex-col border border-[#231F20]/12 bg-white"
             >
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#231F20]/10 px-5 py-3.5">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-[#176D68]">
+                  <p className="text-[14px] font-semibold text-[#176D68]">
                     {idx === 0 ? 'Configuration A Preview' : 'Configuration B Preview'}
                   </p>
                   <h3 className="font-serif text-[22px] font-bold text-[#231F20]">
@@ -265,7 +265,7 @@ export function ApartmentComparisonSection({
                 <button
                   type="button"
                   onClick={() => onSelectForExplorer(variant.id)}
-                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#231F20]/20 px-3.5 py-1.5 text-[13px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
+                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#231F20]/20 px-3.5 py-1.5 text-[14px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
                 >
                   <span>Inspect Original Floor Plan</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

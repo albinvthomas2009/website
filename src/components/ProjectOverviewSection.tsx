@@ -20,7 +20,7 @@ export function ProjectOverviewSection() {
                 className="aspect-[16/9] h-full w-full object-cover"
               />
             </div>
-            <p className="mt-3 text-[13px] font-medium text-[#44403C]">
+            <p className="mt-3 text-[14px] font-medium text-[#44403C]">
               Street-level elevation and gated entry portal captured from supplied exterior visualization.
             </p>
           </div>
@@ -28,7 +28,7 @@ export function ProjectOverviewSection() {
           {/* Verified vs pending disclosures */}
           <div className="flex flex-col justify-between lg:col-span-6">
             <div>
-              <p className="text-[13px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
+              <p className="text-[14px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
                 Project Documentation
               </p>
               <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#231F20] sm:text-[40px] sm:leading-[1.12] text-balance">
@@ -43,11 +43,11 @@ export function ProjectOverviewSection() {
 
             <div className="mt-8 grid gap-6 sm:grid-cols-2">
               <div className="border border-[#231F20]/10 bg-white p-5">
-                <div className="flex items-center gap-2 text-[13px] font-bold text-[#176D68]">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-[#176D68]">
                   <FileCheck2 className="h-4 w-4" aria-hidden="true" />
                   <span>Verified in Architectural Plans</span>
                 </div>
-                <ul className="mt-3 space-y-2.5 text-[15px] font-medium leading-relaxed text-[#231F20]/85">
+                <ul className="mt-3 space-y-2.5 text-[16px] font-medium leading-relaxed text-[#231F20]/85">
                   <li>· {LUMINA_PROJECT_OVERVIEW.buildingStructure}</li>
                   <li>· 6 verified apartment drawing plates across 11 PDF sheets</li>
                   <li>· {LUMINA_PROJECT_OVERVIEW.sustainabilityNote}</li>
@@ -55,11 +55,11 @@ export function ProjectOverviewSection() {
               </div>
 
               <div className="border border-[#231F20]/10 bg-white p-5">
-                <div className="flex items-center gap-2 text-[13px] font-bold text-[#44403C]">
+                <div className="flex items-center gap-2 text-[14px] font-semibold text-[#44403C]">
                   <Info className="h-4 w-4 text-[#C5A36A]" aria-hidden="true" />
                   <span>Placeholder / Pending Details</span>
                 </div>
-                <dl className="mt-3 space-y-2 text-[13px]">
+                <dl className="mt-3 space-y-2 text-[14px]">
                   {PENDING_PROJECT_DISCLOSURES.map((item) => (
                     <div key={item.label} className="border-b border-[#231F20]/8 pb-2 last:border-none last:pb-0">
                       <dt className="font-semibold text-[#231F20]">{item.label}</dt>

@@ -146,7 +146,7 @@ export function FloorPlanExplorerSection({
         {/* Section Header + Type Switcher */}
         <div className="flex flex-col justify-between gap-6 border-b border-[#231F20]/10 pb-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-[13px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
+            <p className="text-[14px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
               Interactive Floor Plan Viewer
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#231F20] sm:text-[40px] sm:leading-[1.12] text-balance">
@@ -172,7 +172,7 @@ export function FloorPlanExplorerSection({
                   type="button"
                   onClick={() => handleSelectType(code)}
                   aria-pressed={isActive}
-                  className={`min-h-[40px] shrink-0 whitespace-nowrap px-4 py-1.5 text-[13px] font-semibold transition-colors ${
+                  className={`min-h-[40px] shrink-0 whitespace-nowrap px-4 py-1.5 text-[14px] font-semibold transition-colors ${
                     isActive
                       ? 'bg-[#176D68] text-white'
                       : 'text-[#231F20]/85 hover:bg-[#F2EFE9] hover:text-[#231F20]'
@@ -189,10 +189,10 @@ export function FloorPlanExplorerSection({
         {activeVariant.typeCode === 'C' && (
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#231F20]/10 bg-white p-4">
             <div>
-              <p className="text-[13px] font-bold text-[#231F20]">
+              <p className="text-[14px] font-semibold text-[#231F20]">
                 Type C Floor-Specific Variants
               </p>
-              <p className="text-[13px] font-medium text-[#44403C]">
+              <p className="text-[14px] font-medium text-[#44403C]">
                 Switch between the 4 verified Type C architectural plates.
               </p>
             </div>
@@ -209,7 +209,7 @@ export function FloorPlanExplorerSection({
                     type="button"
                     onClick={() => onSelectVariantId(variant.id)}
                     aria-pressed={isSelected}
-                    className={`min-h-[38px] shrink-0 whitespace-nowrap border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                    className={`min-h-[38px] shrink-0 whitespace-nowrap border px-3.5 py-1.5 text-[14px] font-semibold transition-colors ${
                       isSelected
                         ? 'border-[#176D68] bg-[#176D68] text-white'
                         : 'border-[#231F20]/15 bg-[#F2EFE9]/50 text-[#231F20] hover:border-[#176D68]'
@@ -229,10 +229,10 @@ export function FloorPlanExplorerSection({
           <div className="min-w-0 border border-[#231F20]/12 bg-white lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#231F20]/10 px-5 py-3.5">
               <div>
-                <p className="text-[13px] font-bold text-[#176D68]">
+                <p className="text-[14px] font-semibold text-[#176D68]">
                   {activeVariant.drawingLabel} · {activeVariant.floorRangeLabel}
                 </p>
-                <p className="text-[13px] font-medium text-[#44403C]">
+                <p className="text-[14px] font-medium text-[#44403C]">
                   Source: {activeVariant.planSourceFile} · {mappedHotspotCount} interactive room boundaries
                 </p>
               </div>
@@ -247,7 +247,7 @@ export function FloorPlanExplorerSection({
                 >
                   <ZoomOut className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <span className="min-w-[52px] text-center text-[13px] font-semibold text-[#231F20] tabular-nums">
+                <span className="min-w-[52px] text-center text-[14px] font-semibold text-[#231F20] tabular-nums">
                   {Math.round(zoom * 100)}%
                 </span>
                 <button
@@ -263,7 +263,7 @@ export function FloorPlanExplorerSection({
                   type="button"
                   onClick={handleResetView}
                   aria-label="Reset floor plan zoom and pan"
-                  className="inline-flex h-9 items-center gap-1.5 border border-[#231F20]/15 px-3 text-[13px] font-semibold text-[#231F20] transition-colors hover:bg-[#F2EFE9]"
+                  className="inline-flex h-9 items-center gap-1.5 border border-[#231F20]/15 px-3 text-[14px] font-semibold text-[#231F20] transition-colors hover:bg-[#F2EFE9]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset</span>
@@ -275,13 +275,13 @@ export function FloorPlanExplorerSection({
             {selectedRoom && (
               <div
                 data-testid="active-room-indicator"
-                className="flex flex-wrap items-center justify-between gap-2 border-b border-[#176D68]/20 bg-[#176D68]/6 px-5 py-2.5 text-[13px]"
+                className="flex flex-wrap items-center justify-between gap-2 border-b border-[#176D68]/20 bg-[#176D68]/6 px-5 py-2.5 text-[14px]"
               >
                 <div className="flex items-center gap-2 font-semibold text-[#176D68]">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Selected on Drawing: {selectedRoom.name}</span>
                 </div>
-                <span className="font-bold text-[#231F20] tabular-nums">
+                <span className="font-semibold text-[#231F20] tabular-nums">
                   {selectedRoom.dimensionsCm}
                   {selectedRoom.widthCm ? ' cm' : ''}
                 </span>
@@ -382,21 +382,21 @@ export function FloorPlanExplorerSection({
 
             {/* Verified Area Strip & PDF Download */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#231F20]/10 bg-[#F2EFE9]/60 px-5 py-3.5">
-              <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] font-semibold text-[#231F20] tabular-nums">
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-[14px] font-semibold text-[#231F20] tabular-nums">
                 <span>
-                  <strong className="font-semibold text-[#44403C]">Carpet:</strong>{' '}
+                  <strong className="font-medium text-[#44403C]">Carpet:</strong>{' '}
                   {formatAreaSqFt(activeVariant.reraCarpetSqFt)}
                 </span>
                 <span>
-                  <strong className="font-semibold text-[#44403C]">Balcony:</strong>{' '}
+                  <strong className="font-medium text-[#44403C]">Balcony:</strong>{' '}
                   {formatAreaSqFt(activeVariant.exclusiveBalconySqFt)}
                 </span>
                 <span>
-                  <strong className="font-semibold text-[#44403C]">Plinth:</strong>{' '}
+                  <strong className="font-medium text-[#44403C]">Plinth:</strong>{' '}
                   {formatAreaSqFt(activeVariant.plinthSqFt)}
                 </span>
                 <span>
-                  <strong className="font-semibold text-[#44403C]">Super Built-Up:</strong>{' '}
+                  <strong className="font-medium text-[#44403C]">Super Built-Up:</strong>{' '}
                   {formatAreaSqFt(activeVariant.superBuiltUpSqFt)}
                 </span>
               </div>
@@ -406,7 +406,7 @@ export function FloorPlanExplorerSection({
                 download
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap bg-[#231F20] px-3.5 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#176D68]"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap bg-[#231F20] px-3.5 py-1.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#176D68]"
               >
                 <FileDown className="h-4 w-4" aria-hidden="true" />
                 <span>Download PDF</span>
@@ -421,11 +421,11 @@ export function FloorPlanExplorerSection({
                 <h3 className="font-serif text-[26px] font-bold text-[#231F20]">
                   Documented Rooms
                 </h3>
-                <span className="text-[13px] font-semibold text-[#44403C]">
+                <span className="text-[14px] font-medium text-[#44403C]">
                   {activeVariant.rooms.length} listed spaces
                 </span>
               </div>
-              <p className="mt-1.5 text-[13px] font-medium leading-relaxed text-[#44403C]">
+              <p className="mt-1.5 text-[14px] font-medium leading-relaxed text-[#44403C]">
                 Select any highlighted CAD polygon on the floor plan or choose a room below to
                 inspect its verified drawing dimensions.
               </p>
@@ -450,9 +450,9 @@ export function FloorPlanExplorerSection({
                           : 'bg-white text-[#231F20] hover:bg-[#F2EFE9]/70'
                       }`}
                     >
-                      <span className="text-[15px] font-semibold">{room.name}</span>
+                      <span className="text-[16px] font-semibold">{room.name}</span>
                       <span
-                        className={`text-[13px] font-semibold tabular-nums ${
+                        className={`text-[14px] font-semibold tabular-nums ${
                           isSelected ? 'text-white/95' : 'text-[#44403C]'
                         }`}
                       >
@@ -471,16 +471,16 @@ export function FloorPlanExplorerSection({
                 data-testid="selected-room-details"
                 className="border border-[#C5A36A] bg-white p-6"
               >
-                <p className="text-[13px] font-bold text-[#176D68]">
+                <p className="text-[14px] font-semibold text-[#176D68]">
                   Selected Room Details
                 </p>
                 <h4 className="mt-1 font-serif text-[26px] font-bold text-[#231F20]">
                   {selectedRoom.name}
                 </h4>
 
-                <dl className="mt-4 grid grid-cols-2 gap-4 border-y border-[#231F20]/10 py-4 text-[15px]">
+                <dl className="mt-4 grid grid-cols-2 gap-4 border-y border-[#231F20]/10 py-4 text-[16px]">
                   <div>
-                    <dt className="text-[13px] font-semibold text-[#44403C]">
+                    <dt className="text-[14px] font-medium text-[#44403C]">
                       Printed Dimensions
                     </dt>
                     <dd className="mt-0.5 text-lg font-bold text-[#231F20] tabular-nums">
@@ -489,10 +489,10 @@ export function FloorPlanExplorerSection({
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[13px] font-semibold text-[#44403C]">
+                    <dt className="text-[14px] font-medium text-[#44403C]">
                       Attached / Notes
                     </dt>
-                    <dd className="mt-0.5 text-[13px] font-medium leading-relaxed text-[#231F20]">
+                    <dd className="mt-0.5 text-[14px] font-medium leading-relaxed text-[#231F20]">
                       {selectedRoom.notes ?? 'As shown on floor drawing'}
                     </dd>
                   </div>
@@ -502,13 +502,13 @@ export function FloorPlanExplorerSection({
                   <button
                     type="button"
                     onClick={() => onOpenRoomInPlanner(activeVariant.id, selectedRoom.id)}
-                    className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#ED1C2E] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#C81424]"
+                    className="mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 bg-[#ED1C2E] px-4 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#C81424] sm:text-[16px]"
                   >
                     <LayoutGrid className="h-4 w-4" aria-hidden="true" />
                     <span>Open {selectedRoom.name} in 2D Furniture Planner</span>
                   </button>
                 ) : (
-                  <p className="mt-4 text-[13px] font-medium text-[#44403C]">
+                  <p className="mt-4 text-[14px] font-medium text-[#44403C]">
                     2D furniture planning requires printed width and length dimensions.
                   </p>
                 )}

@@ -288,7 +288,7 @@ export function SpacePlannerSection({
       <div className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10 lg:py-20">
         <div className="flex flex-col justify-between gap-6 border-b border-[#231F20]/10 pb-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-[13px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
+            <p className="text-[14px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
               2D Space Planner
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#231F20] sm:text-[40px] sm:leading-[1.12] text-balance">
@@ -301,7 +301,7 @@ export function SpacePlannerSection({
             </p>
           </div>
 
-          <div className="flex items-start gap-2.5 border border-[#C5A36A] bg-white px-4 py-3 text-[13px] font-medium text-[#231F20]/85 lg:max-w-sm">
+          <div className="flex items-start gap-2.5 border border-[#C5A36A] bg-white px-4 py-3 text-[14px] font-medium text-[#231F20]/85 lg:max-w-sm">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#C5A36A]" aria-hidden="true" />
             <span>
               Conceptual planning tool only. Furniture arrangements are illustrative and not
@@ -317,7 +317,7 @@ export function SpacePlannerSection({
               <div>
                 <label
                   htmlFor="planner-variant-select"
-                  className="block text-[13px] font-semibold text-[#44403C]"
+                  className="block text-[14px] font-semibold text-[#44403C]"
                 >
                   Apartment Configuration
                 </label>
@@ -325,7 +325,7 @@ export function SpacePlannerSection({
                   id="planner-variant-select"
                   value={variant.id}
                   onChange={(e) => onChangeVariantId(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[15px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
+                  className="mt-1.5 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[16px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
                 >
                   {APARTMENT_VARIANTS.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -338,7 +338,7 @@ export function SpacePlannerSection({
               <div>
                 <label
                   htmlFor="planner-room-select"
-                  className="block text-[13px] font-semibold text-[#44403C]"
+                  className="block text-[14px] font-semibold text-[#44403C]"
                 >
                   Select Room ({selectedRoom.dimensionsCm} cm)
                 </label>
@@ -350,7 +350,7 @@ export function SpacePlannerSection({
                     setSelectedItemId(null);
                     setPlannerNotice(null);
                   }}
-                  className="mt-1.5 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[15px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
+                  className="mt-1.5 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[16px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
                 >
                   {plannableRooms.map((room) => (
                     <option key={room.id} value={room.id}>
@@ -363,8 +363,8 @@ export function SpacePlannerSection({
 
             {/* Furniture Palette */}
             <div className="border border-[#231F20]/12 bg-white p-5">
-              <h3 className="text-[15px] font-bold text-[#231F20]">Add Furniture</h3>
-              <p className="mt-1 text-[13px] font-medium text-[#44403C]">
+              <h3 className="text-[16px] font-semibold text-[#231F20]">Add Furniture</h3>
+              <p className="mt-1 text-[14px] font-medium text-[#44403C]">
                 Scaled proportionally to {selectedRoom.widthCm} × {selectedRoom.heightCm} cm.
               </p>
 
@@ -391,7 +391,7 @@ export function SpacePlannerSection({
             {/* Selected Furniture Controls + Undo/Reset */}
             <div className="border border-[#231F20]/12 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[15px] font-bold text-[#231F20]">
+                <h3 className="text-[16px] font-semibold text-[#231F20]">
                   Layout & Item Controls
                 </h3>
                 <div className="flex items-center gap-1.5">
@@ -399,7 +399,7 @@ export function SpacePlannerSection({
                     type="button"
                     onClick={handleUndo}
                     disabled={undoStack.length === 0}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#231F20]/15 px-2.5 py-1 text-[13px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68] disabled:opacity-40"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#231F20]/15 px-2.5 py-1 text-[14px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68] disabled:opacity-40"
                   >
                     <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Undo</span>
@@ -408,7 +408,7 @@ export function SpacePlannerSection({
                     type="button"
                     onClick={handleResetRoom}
                     disabled={items.length === 0}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#231F20]/15 px-2.5 py-1 text-[13px] font-semibold text-[#231F20] transition-colors hover:border-[#ED1C2E] hover:text-[#ED1C2E] disabled:opacity-40"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#231F20]/15 px-2.5 py-1 text-[14px] font-semibold text-[#231F20] transition-colors hover:border-[#ED1C2E] hover:text-[#ED1C2E] disabled:opacity-40"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Reset Room</span>
@@ -418,9 +418,9 @@ export function SpacePlannerSection({
 
               {selectedItem ? (
                 <div className="mt-3 space-y-3 border-t border-[#231F20]/10 pt-3">
-                  <div className="flex items-center justify-between text-[13px]">
-                    <span className="font-bold text-[#176D68]">{selectedItem.label}</span>
-                    <span className="font-semibold text-[#44403C] tabular-nums">
+                  <div className="flex items-center justify-between text-[14px]">
+                    <span className="font-semibold text-[#176D68]">{selectedItem.label}</span>
+                    <span className="font-medium text-[#44403C] tabular-nums">
                       ({selectedItem.xCm}, {selectedItem.yCm}) cm · {selectedItem.rotationDeg}°
                     </span>
                   </div>
@@ -428,7 +428,7 @@ export function SpacePlannerSection({
                     <button
                       type="button"
                       onClick={() => handleRotateSelected(90)}
-                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 border border-[#231F20]/20 bg-[#F2EFE9]/60 px-3 py-1.5 text-[13px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
+                      className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 border border-[#231F20]/20 bg-[#F2EFE9]/60 px-3 py-1.5 text-[14px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
                     >
                       <RotateCw className="h-4 w-4" aria-hidden="true" />
                       <span>Rotate 90°</span>
@@ -437,7 +437,7 @@ export function SpacePlannerSection({
                       type="button"
                       onClick={handleRemoveSelected}
                       aria-label={`Remove ${selectedItem.label}`}
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-[#ED1C2E]/35 bg-white px-3 py-1.5 text-[13px] font-semibold text-[#ED1C2E] transition-colors hover:bg-[#ED1C2E] hover:text-white"
+                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-[#ED1C2E]/35 bg-white px-3 py-1.5 text-[14px] font-semibold text-[#ED1C2E] transition-colors hover:bg-[#ED1C2E] hover:text-white"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                       <span>Delete</span>
@@ -445,7 +445,7 @@ export function SpacePlannerSection({
                   </div>
                 </div>
               ) : (
-                <p className="mt-3 text-[13px] font-medium text-[#44403C]">
+                <p className="mt-3 text-[14px] font-medium text-[#44403C]">
                   {items.length === 0
                     ? 'Add a furniture piece above to start planning this room.'
                     : 'Click any placed piece on the floor grid to rotate or delete it.'}
@@ -458,10 +458,10 @@ export function SpacePlannerSection({
           <div className="min-w-0 border border-[#231F20]/12 bg-white p-6 lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#231F20]/10 pb-4">
               <div>
-                <p className="text-[13px] font-semibold text-[#176D68]">
+                <p className="text-[14px] font-semibold text-[#176D68]">
                   {variant.variantTitle} · {selectedRoom.name}
                 </p>
-                <p className="text-base font-bold text-[#231F20] tabular-nums">
+                <p className="text-base font-semibold text-[#231F20] tabular-nums">
                   Room Enclosure: {selectedRoom.widthCm} cm (W) × {selectedRoom.heightCm} cm (L)
                 </p>
               </div>
@@ -471,7 +471,7 @@ export function SpacePlannerSection({
                   type="button"
                   onClick={() => setSnapEnabled((prev) => !prev)}
                   aria-pressed={snapEnabled}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 border px-3 py-1 text-[13px] font-semibold transition-colors ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 border px-3 py-1 text-[14px] font-semibold transition-colors ${
                     snapEnabled
                       ? 'border-[#176D68] bg-[#176D68] text-white'
                       : 'border-[#231F20]/20 bg-white text-[#231F20] hover:border-[#176D68]'
@@ -481,7 +481,7 @@ export function SpacePlannerSection({
                   <span>{SNAP_GRID_CM} cm Grid Snap: {snapEnabled ? 'On' : 'Off'}</span>
                 </button>
 
-                <span className="text-[13px] font-semibold text-[#44403C] tabular-nums">
+                <span className="text-[14px] font-medium text-[#44403C] tabular-nums">
                   {items.length} placed
                 </span>
               </div>
@@ -491,7 +491,7 @@ export function SpacePlannerSection({
               <div
                 role="alert"
                 data-testid="planner-notice"
-                className="mt-4 flex items-center gap-2 border border-[#ED1C2E]/40 bg-[#ED1C2E]/6 px-4 py-2.5 text-[13px] font-semibold text-[#ED1C2E]"
+                className="mt-4 flex items-center gap-2 border border-[#ED1C2E]/40 bg-[#ED1C2E]/6 px-4 py-2.5 text-[14px] font-semibold text-[#ED1C2E]"
               >
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{plannerNotice}</span>
@@ -513,7 +513,7 @@ export function SpacePlannerSection({
                 }}
               >
                 {items.length === 0 && (
-                  <div className="pointer-events-none flex h-full w-full items-center justify-center p-6 text-center text-[13px] font-medium text-[#44403C]">
+                  <div className="pointer-events-none flex h-full w-full items-center justify-center p-6 text-center text-[14px] font-medium text-[#44403C]">
                     Select a furniture piece from the palette to place it inside{' '}
                     {selectedRoom.name}. Items snap to {SNAP_GRID_CM} cm increments and cannot
                     overlap or cross walls.

@@ -40,7 +40,7 @@ export function ApartmentConfigurationsSection({
         {/* Section header and interactive filter controls */}
         <div className="flex flex-col justify-between gap-6 border-b border-[#231F20]/10 pb-8 xl:flex-row xl:items-end">
           <div className="max-w-xl">
-            <p className="text-[13px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
+            <p className="text-[14px] font-semibold tracking-[0.14em] text-[#176D68] uppercase">
               Apartment Configurations
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#231F20] sm:text-[40px] sm:leading-[1.12] text-balance">
@@ -56,7 +56,7 @@ export function ApartmentConfigurationsSection({
             <div
               role="group"
               aria-label="Filter apartment configurations"
-              className="flex flex-wrap items-center gap-1 bg-[#F2EFE9] p-1 sm:flex-nowrap"
+              className="flex flex-wrap items-center gap-1 bg-[#F2EFE9] p-1"
             >
               {FILTER_OPTIONS.map((option) => {
                 const isActive = filter === option.value;
@@ -66,7 +66,7 @@ export function ApartmentConfigurationsSection({
                     type="button"
                     onClick={() => setFilter(option.value)}
                     aria-pressed={isActive}
-                    className={`min-h-[40px] shrink-0 whitespace-nowrap px-3.5 py-1.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68] ${
+                    className={`min-h-[40px] shrink-0 whitespace-nowrap px-3 py-1.5 text-[14px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68] ${
                       isActive
                         ? 'bg-[#176D68] text-white'
                         : 'text-[#231F20]/85 hover:bg-white hover:text-[#231F20]'
@@ -81,13 +81,13 @@ export function ApartmentConfigurationsSection({
             <div
               role="group"
               aria-label="Card display mode"
-              className="flex items-center gap-1 border border-[#231F20]/12 bg-white p-1"
+              className="flex flex-wrap items-center gap-1 border border-[#231F20]/12 bg-white p-1"
             >
               <button
                 type="button"
                 onClick={() => setViewMode('grouped')}
                 aria-pressed={viewMode === 'grouped'}
-                className={`min-h-[38px] shrink-0 whitespace-nowrap px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                className={`min-h-[38px] shrink-0 whitespace-nowrap px-3.5 py-1.5 text-[14px] font-semibold transition-colors ${
                   viewMode === 'grouped'
                     ? 'bg-[#231F20] text-white'
                     : 'text-[#44403C] hover:text-[#231F20]'
@@ -99,7 +99,7 @@ export function ApartmentConfigurationsSection({
                 type="button"
                 onClick={() => setViewMode('all-variants')}
                 aria-pressed={viewMode === 'all-variants'}
-                className={`min-h-[38px] shrink-0 whitespace-nowrap px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                className={`min-h-[38px] shrink-0 whitespace-nowrap px-3.5 py-1.5 text-[14px] font-semibold transition-colors ${
                   viewMode === 'all-variants'
                     ? 'bg-[#231F20] text-white'
                     : 'text-[#44403C] hover:text-[#231F20]'

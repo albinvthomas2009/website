@@ -35,7 +35,7 @@ export function HeroSection() {
             className="flex min-w-0 flex-col justify-between lg:col-span-5"
           >
             <div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold tracking-[0.14em] text-[#44403C] uppercase">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-semibold tracking-[0.14em] text-[#44403C] uppercase">
                 <span>{LUMINA_BRAND.companyName}</span>
                 <span aria-hidden="true" className="text-[#C5A36A]">·</span>
                 <span>Residential Project</span>
@@ -59,7 +59,7 @@ export function HeroSection() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
                 href="#configurations"
-                className="inline-flex min-h-[46px] items-center gap-2.5 whitespace-nowrap bg-[#ED1C2E] px-6 py-3 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-[#C81424] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231F20]"
+                className="inline-flex min-h-[48px] items-center gap-2.5 whitespace-nowrap bg-[#ED1C2E] px-6 py-3 text-[16px] font-semibold text-white transition-colors duration-150 hover:bg-[#C81424] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231F20]"
               >
                 <span>Explore Apartments</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -67,7 +67,7 @@ export function HeroSection() {
 
               <a
                 href="#building"
-                className="inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap border border-[#231F20]/25 bg-white px-6 py-3 text-[15px] font-semibold text-[#231F20] transition-colors duration-150 hover:border-[#176D68] hover:text-[#176D68] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
+                className="inline-flex min-h-[48px] items-center gap-2 whitespace-nowrap border border-[#231F20]/25 bg-white px-6 py-3 text-[16px] font-semibold text-[#231F20] transition-colors duration-150 hover:border-[#176D68] hover:text-[#176D68] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
               >
                 <Building2 className="h-4 w-4" aria-hidden="true" />
                 <span>Explore Building</span>
@@ -95,7 +95,7 @@ export function HeroSection() {
                 className="aspect-[16/9] w-full flex-1 object-cover"
               />
 
-              <div className="flex min-w-0 shrink-0 items-center justify-between gap-4 border-t border-[#231F20]/10 bg-[#F2EFE9] px-4 py-2.5 text-[13px] font-medium text-[#231F20]/85">
+              <div className="flex min-w-0 shrink-0 items-center justify-between gap-4 border-t border-[#231F20]/10 bg-[#F2EFE9] px-4 py-2.5 text-[14px] font-medium text-[#231F20]/85">
                 <span className="min-w-0 truncate">
                   Architectural Exterior Visualization · {LUMINA_PROJECT_OVERVIEW.buildingStructure}
                 </span>
@@ -103,7 +103,7 @@ export function HeroSection() {
                   type="button"
                   onClick={togglePlayback}
                   aria-label={isPlaying ? 'Pause exterior walkthrough video' : 'Play exterior walkthrough video'}
-                  className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#231F20]/20 bg-white px-3 py-1 text-[13px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
+                  className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#231F20]/20 bg-white px-3 py-1 text-[14px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
                 >
                   {isPlaying ? (
                     <>
@@ -125,26 +125,26 @@ export function HeroSection() {
         {/* Full-width verified architectural summary strip */}
         <div className="mt-10 grid grid-cols-1 divide-y divide-[#231F20]/10 border border-[#231F20]/10 bg-[#F2EFE9]/55 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
           <div className="p-5">
-            <p className="text-[13px] font-semibold text-[#44403C]">Building Profile</p>
-            <p className="mt-1.5 text-[15px] font-bold text-[#231F20] tabular-nums sm:text-base">
+            <p className="text-[14px] font-medium text-[#44403C]">Building Profile</p>
+            <p className="mt-1.5 text-[16px] font-semibold text-[#231F20] tabular-nums">
               {LUMINA_PROJECT_OVERVIEW.buildingStructure}
             </p>
           </div>
           <div className="p-5">
-            <p className="text-[13px] font-semibold text-[#44403C]">Apartment Types</p>
-            <p className="mt-1.5 text-[15px] font-bold text-[#231F20] sm:text-base">
+            <p className="text-[14px] font-medium text-[#44403C]">Apartment Types</p>
+            <p className="mt-1.5 text-[16px] font-semibold text-[#231F20]">
               Type A & B (3 BHK) · Type C (2 BHK)
             </p>
           </div>
           <div className="p-5">
-            <p className="text-[13px] font-semibold text-[#44403C]">Parking Documented</p>
-            <p className="mt-1.5 text-[15px] font-bold text-[#231F20] tabular-nums sm:text-base">
+            <p className="text-[14px] font-medium text-[#44403C]">Parking Documented</p>
+            <p className="mt-1.5 text-[16px] font-semibold text-[#231F20] tabular-nums">
               {LUMINA_PROJECT_OVERVIEW.totalParkingDocumented}
             </p>
           </div>
           <div className="p-5">
-            <p className="text-[13px] font-semibold text-[#44403C]">Vertical Circulation</p>
-            <p className="mt-1.5 text-[15px] font-bold text-[#231F20] tabular-nums sm:text-base">
+            <p className="text-[14px] font-medium text-[#44403C]">Vertical Circulation</p>
+            <p className="mt-1.5 text-[16px] font-semibold text-[#231F20] tabular-nums">
               {LUMINA_PROJECT_OVERVIEW.verticalCirculation}
             </p>
           </div>

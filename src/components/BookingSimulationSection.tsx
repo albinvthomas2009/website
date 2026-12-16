@@ -104,7 +104,7 @@ export function BookingSimulationSection({
         {/* Header & Demonstration Disclaimer */}
         <div className="flex flex-col justify-between gap-6 border-b border-[#231F20]/10 pb-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-[13px] font-semibold tracking-[0.14em] text-[#ED1C2E] uppercase">
+            <p className="text-[14px] font-semibold tracking-[0.14em] text-[#ED1C2E] uppercase">
               Demonstration-Only Simulation
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#231F20] sm:text-[40px] sm:leading-[1.12] text-balance">
@@ -116,7 +116,7 @@ export function BookingSimulationSection({
             </p>
           </div>
 
-          <div className="flex items-start gap-2.5 border border-[#ED1C2E]/35 bg-[#F2EFE9]/60 px-4 py-3 text-[13px] font-medium text-[#231F20] lg:max-w-md">
+          <div className="flex items-start gap-2.5 border border-[#ED1C2E]/35 bg-[#F2EFE9]/60 px-4 py-3 text-[14px] font-medium text-[#231F20] lg:max-w-md">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ED1C2E]" aria-hidden="true" />
             <span>
               <strong>Demonstration Data Only:</strong> Sample unit identifiers and simulated
@@ -132,7 +132,7 @@ export function BookingSimulationSection({
             <div className="border border-[#231F20]/12 bg-[#F2EFE9]/45 p-6">
               <label
                 htmlFor="booking-config-select"
-                className="block text-[13px] font-bold text-[#44403C]"
+                className="block text-[14px] font-semibold text-[#44403C]"
               >
                 01. Choose Apartment Configuration
               </label>
@@ -140,7 +140,7 @@ export function BookingSimulationSection({
                 id="booking-config-select"
                 value={activeVariant.id}
                 onChange={(e) => onSelectVariantId(e.target.value)}
-                className="mt-2 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3.5 py-2 text-[15px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
+                className="mt-2 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3.5 py-2 text-[16px] font-semibold text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176D68]"
               >
                 {APARTMENT_VARIANTS.map((variant) => (
                   <option key={variant.id} value={variant.id}>
@@ -150,7 +150,7 @@ export function BookingSimulationSection({
                 ))}
               </select>
 
-              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[13px] font-semibold text-[#44403C] tabular-nums">
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[14px] font-medium text-[#44403C] tabular-nums">
                 <span>RERA Carpet: {formatAreaSqFt(activeVariant.reraCarpetSqFt)}</span>
                 <span>Balcony: {formatAreaSqFt(activeVariant.exclusiveBalconySqFt)}</span>
                 <span>Plinth: {formatAreaSqFt(activeVariant.plinthSqFt)}</span>
@@ -163,7 +163,7 @@ export function BookingSimulationSection({
                 <h3 className="font-serif text-[26px] font-bold text-[#231F20]">
                   02. Sample Units (Demonstration Data)
                 </h3>
-                <span className="text-[13px] font-semibold text-[#44403C]">
+                <span className="text-[14px] font-medium text-[#44403C]">
                   Illustrative identifiers only
                 </span>
               </div>
@@ -178,12 +178,12 @@ export function BookingSimulationSection({
                       className="flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
-                          <span className="text-[15px] font-bold text-[#231F20]">
+                        <div className="flex flex-wrap items-center gap-2.5 text-[14px]">
+                          <span className="text-[16px] font-semibold text-[#231F20]">
                             {unit.sampleLabel}
                           </span>
                           <span
-                            className={`inline-flex items-center gap-1.5 border px-2 py-0.5 text-xs font-bold ${
+                            className={`inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-[13px] font-semibold ${
                               isAvailable
                                 ? 'border-[#176D68]/35 bg-[#176D68]/8 text-[#176D68]'
                                 : 'border-[#C5A36A]/55 bg-[#F2EFE9] text-[#44403C]'
@@ -197,7 +197,7 @@ export function BookingSimulationSection({
                             <span>{unit.simulatedStatus}</span>
                           </span>
                         </div>
-                        <p className="mt-1 text-[13px] font-medium text-[#44403C]">
+                        <p className="mt-1 text-[14px] font-medium text-[#44403C]">
                           {unit.sampleFloorNote} · {activeVariant.drawingLabel}
                         </p>
                       </div>
@@ -206,7 +206,7 @@ export function BookingSimulationSection({
                         <button
                           type="button"
                           onClick={() => handleRemoveUnit(unit.sampleId)}
-                          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#176D68] bg-[#176D68]/10 px-3.5 py-1.5 text-[13px] font-semibold text-[#176D68] transition-colors hover:bg-[#176D68] hover:text-white"
+                          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#176D68] bg-[#176D68]/10 px-3.5 py-1.5 text-[14px] font-semibold text-[#176D68] transition-colors hover:bg-[#176D68] hover:text-white"
                         >
                           <span>In Shortlist · Remove</span>
                         </button>
@@ -215,7 +215,7 @@ export function BookingSimulationSection({
                           type="button"
                           onClick={() => handleAddUnit(unit.sampleId)}
                           disabled={!isAvailable}
-                          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap bg-[#231F20] px-3.5 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#176D68] disabled:cursor-not-allowed disabled:bg-[#231F20]/25"
+                          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap bg-[#231F20] px-3.5 py-1.5 text-[14px] font-semibold text-white transition-colors hover:bg-[#176D68] disabled:cursor-not-allowed disabled:bg-[#231F20]/25"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>
@@ -243,27 +243,27 @@ export function BookingSimulationSection({
                     Demo Enquiry Recorded
                   </h3>
                 </div>
-                <p className="text-[15px] font-medium leading-relaxed text-[#231F20]/85">
+                <p className="text-[16px] font-medium leading-relaxed text-[#231F20]/85">
                   Thank you, <strong>{submittedDemoRef.applicantName}</strong>. Your simulated
                   enquiry ({submittedDemoRef.referenceCode}) was logged locally for demonstration at{' '}
                   {submittedDemoRef.submittedAt}.
                 </p>
-                <div className="border-y border-[#231F20]/10 py-3 text-[13px]">
-                  <p className="font-bold text-[#44403C]">Shortlisted Sample Units:</p>
+                <div className="border-y border-[#231F20]/10 py-3 text-[14px]">
+                  <p className="font-semibold text-[#44403C]">Shortlisted Sample Units:</p>
                   <ul className="mt-2 space-y-1 font-medium text-[#231F20]">
                     {submittedDemoRef.unitLabels.map((label) => (
                       <li key={label}>· {label}</li>
                     ))}
                   </ul>
                 </div>
-                <p className="text-xs font-medium leading-relaxed text-[#44403C]">
+                <p className="text-[13px] font-medium leading-relaxed text-[#44403C]">
                   Demonstration notice: No real unit reservation, payment, or server-side sales
                   booking was created.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSubmittedDemoRef(null)}
-                  className="inline-flex min-h-[42px] w-full items-center justify-center bg-[#231F20] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#176D68]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center bg-[#231F20] px-4 py-2 text-[15px] font-semibold text-white transition-colors hover:bg-[#176D68]"
                 >
                   Start Another Demo Selection
                 </button>
@@ -275,14 +275,14 @@ export function BookingSimulationSection({
                     <h3 className="font-serif text-[26px] font-bold text-[#231F20]">
                       03. Shortlist & Demo Enquiry
                     </h3>
-                    <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#176D68] tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#176D68] tabular-nums">
                       <ClipboardList className="h-4 w-4" aria-hidden="true" />
                       <span>{shortlistedUnits.length} selected</span>
                     </span>
                   </div>
 
                   {shortlistedUnits.length === 0 ? (
-                    <div className="mt-3 border border-dashed border-[#231F20]/25 bg-white p-4 text-[13px] font-medium text-[#44403C]">
+                    <div className="mt-3 border border-dashed border-[#231F20]/25 bg-white p-4 text-[14px] font-medium text-[#44403C]">
                       No sample units shortlisted yet. Add a sample unit from the list to preview
                       your enquiry summary.
                     </div>
@@ -298,10 +298,10 @@ export function BookingSimulationSection({
                         return (
                           <li
                             key={unit.sampleId}
-                            className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[13px]"
+                            className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-[14px]"
                           >
                             <div>
-                              <p className="font-bold text-[#231F20]">{unit.sampleLabel}</p>
+                              <p className="font-semibold text-[#231F20]">{unit.sampleLabel}</p>
                               <p className="font-medium text-[#44403C]">
                                 {unitVariant?.variantTitle} · {unit.simulatedStatus}
                               </p>
@@ -321,7 +321,7 @@ export function BookingSimulationSection({
                   )}
 
                   {formErrors.shortlist && (
-                    <p role="alert" className="mt-2 text-[13px] font-semibold text-[#ED1C2E]">
+                    <p role="alert" className="mt-2 text-[14px] font-semibold text-[#ED1C2E]">
                       {formErrors.shortlist}
                     </p>
                   )}
@@ -331,7 +331,7 @@ export function BookingSimulationSection({
                   <div>
                     <label
                       htmlFor="demo-full-name"
-                      className="block text-[13px] font-bold text-[#231F20]"
+                      className="block text-[14px] font-semibold text-[#231F20]"
                     >
                       Full Name *
                     </label>
@@ -343,10 +343,10 @@ export function BookingSimulationSection({
                         setFormValues((prev) => ({ ...prev, fullName: e.target.value }))
                       }
                       placeholder="Enter your name"
-                      className="mt-1 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[15px] font-medium text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68]"
+                      className="mt-1 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[16px] font-medium text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68]"
                     />
                     {formErrors.fullName && (
-                      <p role="alert" className="mt-1 text-[13px] font-medium text-[#ED1C2E]">
+                      <p role="alert" className="mt-1 text-[14px] font-medium text-[#ED1C2E]">
                         {formErrors.fullName}
                       </p>
                     )}
@@ -355,7 +355,7 @@ export function BookingSimulationSection({
                   <div>
                     <label
                       htmlFor="demo-email"
-                      className="block text-[13px] font-bold text-[#231F20]"
+                      className="block text-[14px] font-semibold text-[#231F20]"
                     >
                       Email Address *
                     </label>
@@ -367,10 +367,10 @@ export function BookingSimulationSection({
                         setFormValues((prev) => ({ ...prev, email: e.target.value }))
                       }
                       placeholder="name@example.com"
-                      className="mt-1 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[15px] font-medium text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68]"
+                      className="mt-1 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[16px] font-medium text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68]"
                     />
                     {formErrors.email && (
-                      <p role="alert" className="mt-1 text-[13px] font-medium text-[#ED1C2E]">
+                      <p role="alert" className="mt-1 text-[14px] font-medium text-[#ED1C2E]">
                         {formErrors.email}
                       </p>
                     )}
@@ -379,7 +379,7 @@ export function BookingSimulationSection({
                   <div>
                     <label
                       htmlFor="demo-phone"
-                      className="block text-[13px] font-bold text-[#231F20]"
+                      className="block text-[14px] font-semibold text-[#231F20]"
                     >
                       Contact Number *
                     </label>
@@ -391,10 +391,10 @@ export function BookingSimulationSection({
                         setFormValues((prev) => ({ ...prev, phone: e.target.value }))
                       }
                       placeholder="+91 98765 43210"
-                      className="mt-1 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[15px] font-medium text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68]"
+                      className="mt-1 min-h-[44px] w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[16px] font-medium text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68]"
                     />
                     {formErrors.phone && (
-                      <p role="alert" className="mt-1 text-[13px] font-medium text-[#ED1C2E]">
+                      <p role="alert" className="mt-1 text-[14px] font-medium text-[#ED1C2E]">
                         {formErrors.phone}
                       </p>
                     )}
@@ -403,7 +403,7 @@ export function BookingSimulationSection({
                   <div>
                     <label
                       htmlFor="demo-notes"
-                      className="block text-[13px] font-bold text-[#231F20]"
+                      className="block text-[14px] font-semibold text-[#231F20]"
                     >
                       Optional Notes
                     </label>
@@ -415,14 +415,14 @@ export function BookingSimulationSection({
                         setFormValues((prev) => ({ ...prev, notes: e.target.value }))
                       }
                       placeholder="Preferred callback window or questions"
-                      className="mt-1 w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[15px] font-medium text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68]"
+                      className="mt-1 w-full border border-[#231F20]/20 bg-white px-3 py-2 text-[16px] font-medium text-[#231F20] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#176D68]"
                     />
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="inline-flex min-h-[46px] w-full items-center justify-center bg-[#ED1C2E] px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-[#C81424] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231F20]"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center bg-[#ED1C2E] px-5 py-2.5 text-[16px] font-semibold text-white transition-colors hover:bg-[#C81424] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#231F20]"
                 >
                   Submit Demo Enquiry
                 </button>
