@@ -168,30 +168,65 @@ export function generateBlueprintSvg(
   svgParts.push(`  </g>`);
 
   // Walls Layer
-  svgParts.push(`\n  <!-- Wall Segments Layer (Provisional Thickness Assumptions: 20cm Ext / 12cm Int) -->\n  <g id="walls-layer">`);
+  svgParts.push(`\n  <!-- Wall Segments Layer (Provisional Thickness Assumptions: 20cm Ext / 12cm Int; Thinner Non-Structural Alcoves) -->\n  <g id="walls-layer">`);
   for (const wall of data.walls) {
-    const strokeWidth = wall.thicknessCm;
+    const isAlcove = wall.wallKind === 'non-structural-alcove';
+    const strokeWidth = isAlcove ? Math.min(wall.thicknessCm, 6) : wall.thicknessCm;
     const strokeColor = isOverlay
       ? wall.isExterior
         ? 'rgba(220, 38, 38, 0.72)'
-        : 'rgba(234, 88, 12, 0.72)'
+        : isAlcove
+          ? 'rgba(245, 158, 11, 0.85)'
+          : 'rgba(234, 88, 12, 0.72)'
       : wall.isExterior
         ? '#0284C7'
-        : '#475569';
+        : isAlcove
+          ? '#94A3B8'
+          : '#475569';
+    const dashAttr = isAlcove ? ' stroke-dasharray="8 4"' : '';
     svgParts.push(
-      `    <line id="${wall.id}" x1="${wall.start.x}" y1="${wall.start.y}" x2="${wall.end.x}" y2="${wall.end.y}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="square" stroke-opacity="0.92"/>`
+      `    <line id="${wall.id}" x1="${wall.start.x}" y1="${wall.start.y}" x2="${wall.end.x}" y2="${wall.end.y}" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="square" stroke-opacity="0.92"${dashAttr}/>`
     );
   }
   svgParts.push(`  </g>`);
 
   // Wall Openings Layer
-  svgParts.push(`\n  <!-- Wall Openings & Windows Layer -->\n  <g id="openings-layer">`);
+  svgParts.push(`\n  <!-- Wall Openings, Windows & Parapet Layer -->\n  <g id="openings-layer">`);
   for (const wall of data.walls) {
     for (const op of wall.openings) {
       renderOpening(op, svgParts, showDoorSwings, openingMaskColor, isOverlay);
     }
   }
   svgParts.push(`  </g>`);
+
+  // Architectural Details Layer (counters, service shaft nibs)
+  if (data.architecturalDetails && data.architecturalDetails.length > 0) {
+    svgParts.push(`\n  <!-- Non-Wall Architectural Details (CAD Counters & Shaft Nibs) -->\n  <g id="architectural-details-layer">`);
+    for (const detail of data.architecturalDetails) {
+      const ptsAttr = detail.points.map((p) => `${p.x},${p.y}`).join(' ');
+      if (detail.kind === 'counter-line') {
+        const stroke = isOverlay ? '#0D9488' : '#2DD4BF';
+        svgParts.push(
+          `    <polyline id="${detail.id}" points="${ptsAttr}" fill="none" stroke="${stroke}" stroke-width="3" stroke-dasharray="10 5" stroke-opacity="0.9"/>`
+        );
+      } else if (detail.kind === 'shaft-nib') {
+        const xs = detail.points.map((p) => p.x);
+        const ys = detail.points.map((p) => p.y);
+        const minDx = Math.min(...xs);
+        const maxDx = Math.max(...xs);
+        const minDy = Math.min(...ys);
+        const maxDy = Math.max(...ys);
+        const fill = isOverlay ? 'rgba(15, 23, 42, 0.28)' : '#0F172A';
+        const stroke = isOverlay ? '#0F172A' : '#94A3B8';
+        svgParts.push(`    <g id="${detail.id}">
+      <polygon points="${ptsAttr}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+      <line x1="${minDx}" y1="${minDy}" x2="${maxDx}" y2="${maxDy}" stroke="${stroke}" stroke-width="1.4"/>
+      <line x1="${maxDx}" y1="${minDy}" x2="${minDx}" y2="${maxDy}" stroke="${stroke}" stroke-width="1.4"/>
+    </g>`);
+      }
+    }
+    svgParts.push(`  </g>`);
+  }
 
   if (!isOverlay) {
     // Compass Rose reflecting BOTH Plan-View & Actual CAD Drawing Compass
@@ -324,6 +359,22 @@ function renderOpening(
       <line x1="${x - 9}" y1="${y1}" x2="${x + 9}" y2="${y1}" stroke="${frameColor}" stroke-width="2"/>
       <line x1="${x - 9}" y1="${y2}" x2="${x + 9}" y2="${y2}" stroke="${frameColor}" stroke-width="2"/>`);
     }
+  } else if (op.kind === 'parapet') {
+    const capFill = isOverlay ? 'rgba(15, 23, 42, 0.55)' : '#1E293B';
+    const capEdge = isOverlay ? '#0F172A' : '#94A3B8';
+    if (isHorizontal) {
+      const x1 = Math.min(op.start.x, op.end.x);
+      const x2 = Math.max(op.start.x, op.end.x);
+      const y = op.start.y;
+      svgParts.push(`    <!-- Solid Parapet ${op.id} (provisional height ${op.sillHeightCm} cm) -->
+      <rect x="${x1}" y="${y - 9}" width="${x2 - x1}" height="18" fill="${capFill}" stroke="${capEdge}" stroke-width="1.8"/>`);
+    } else {
+      const y1 = Math.min(op.start.y, op.end.y);
+      const y2 = Math.max(op.start.y, op.end.y);
+      const x = op.start.x;
+      svgParts.push(`    <!-- Solid Parapet ${op.id} (provisional height ${op.sillHeightCm} cm) -->
+      <rect x="${x - 9}" y="${y1}" width="18" height="${y2 - y1}" fill="${capFill}" stroke="${capEdge}" stroke-width="1.8"/>`);
+    }
   } else if (op.kind === 'sliding-door') {
     const y1 = Math.min(op.start.y, op.end.y);
     const y2 = Math.max(op.start.y, op.end.y);
@@ -363,8 +414,8 @@ function renderOpening(
       const hx = hingeAtWest ? x1 : x2;
       const latchX = hingeAtWest ? x2 : x1;
       const tipY = swingNorth ? y - r : y + r;
-      // SVG arc sweep flag from latchX,y to hx,tipY
-      const sweep = hingeAtWest ? (swingNorth ? 1 : 0) : swingNorth ? 0 : 1;
+      // SVG (+X right, +Y down) sweep flag via 2D cross product (latch - hinge) x (tip - hinge)
+      const sweep = (latchX - hx) * (tipY - y) > 0 ? 1 : 0;
 
       svgParts.push(`    <!-- Door ${op.id} -->
       ${!isOverlay ? `<rect x="${x1}" y="${y - 7}" width="${x2 - x1}" height="14" fill="${maskColor}" stroke="none"/>` : ''}
@@ -379,7 +430,8 @@ function renderOpening(
       const hy = hingeAtNorth ? y1 : y2;
       const latchY = hingeAtNorth ? y2 : y1;
       const tipX = swingEast ? x + r : x - r;
-      const sweep = hingeAtNorth ? (swingEast ? 1 : 0) : swingEast ? 0 : 1;
+      // SVG (+X right, +Y down) sweep flag via 2D cross product (latch - hinge) x (tip - hinge)
+      const sweep = -(latchY - hy) * (tipX - x) > 0 ? 1 : 0;
 
       svgParts.push(`    <!-- Door ${op.id} -->
       ${!isOverlay ? `<rect x="${x - 7}" y="${y1}" width="14" height="${y2 - y1}" fill="${maskColor}" stroke="none"/>` : ''}

@@ -138,4 +138,65 @@ test('generateBlueprintSvg produces valid architectural and overlay SVGs from co
   });
   assert.ok(overlaySvg.startsWith('<svg'));
   assert.ok(!overlaySvg.includes('id="title-block"'));
+  assert.ok(svg.includes('id="architectural-details-layer"'));
+  assert.ok(svg.includes('id="detail-kitchen-warea-counter"'));
+  assert.ok(svg.includes('id="detail-balcony1-ne-shaft-nib"'));
+  assert.ok(svg.includes('Solid Parapet railing-balcony1-west'));
 });
+
+test('Confirmed CAD alignment corrections are reflected in walls, openings, and details', () => {
+  const wallById = new Map(TYPE_A1_WALLS.map((w) => [w.id, w]));
+  const allOpenings = TYPE_A1_WALLS.flatMap((w) => w.openings);
+  const opById = new Map(allOpenings.map((o) => [o.id, o]));
+
+  // 1. Toilet 1 door moved to Bed 1 / Toilet 1 divider swinging east into Toilet 1
+  const t1Door = opById.get('door-dress1-toilet1');
+  assert.equal(t1Door?.wallId, 'w-int-bed1-toilet1');
+  assert.equal(t1Door?.swingDirection, 'east-hinge-south');
+  assert.equal(wallById.get('w-int-toilet1-dress1')?.openings.length, 0);
+
+  // 2. Dress 1 non-structural alcove partitions
+  assert.equal(wallById.get('w-int-dress1-east')?.wallKind, 'non-structural-alcove');
+  assert.equal(wallById.get('w-int-dress1-south')?.wallKind, 'non-structural-alcove');
+  assert.equal(wallById.get('w-int-dress1-vanity-west')?.wallKind, 'non-structural-alcove');
+
+  // 3. Kitchen / Working Area open circulation (no masonry divider) + counter detail
+  assert.equal(wallById.get('w-int-kitchen-warea'), undefined);
+  assert.equal(opById.get('arch-kitchen-warea'), undefined);
+  assert.ok(
+    TYPE_A1_PLAN.architecturalDetails?.some(
+      (d) => d.id === 'detail-kitchen-warea-counter' && d.kind === 'counter-line'
+    )
+  );
+
+  // 4, 7, 8, 9. Window positions shifted to CAD-scaled spans
+  assert.equal(opById.get('win-kitchen-east')?.start.y, 277);
+  assert.equal(opById.get('win-kitchen-east')?.end.y, 367);
+  assert.equal(opById.get('win-bed1-north')?.start.x, 349);
+  assert.equal(opById.get('win-bed1-north')?.end.x, 467);
+  assert.equal(opById.get('win-bed1-west')?.start.y, 167);
+  assert.equal(opById.get('win-bed1-west')?.end.y, 320);
+  assert.equal(opById.get('win-bed3-west')?.start.y, 870);
+  assert.equal(opById.get('win-bed3-west')?.end.y, 1052);
+
+  // 5. Dress 2 / Toilet 2 door aligned & east-hinge-north swing
+  const t2Door = opById.get('door-dress2-toilet2');
+  assert.equal(t2Door?.start.y, 618);
+  assert.equal(t2Door?.end.y, 688);
+  assert.equal(t2Door?.swingDirection, 'east-hinge-north');
+
+  // 6. Bedroom 2 SE eastward step to x=1298
+  assert.equal(wallById.get('w-ext-east-bed2')?.end.y, 1025);
+  assert.equal(wallById.get('w-ext-bed2-alcove-step')?.end.x, 1298);
+  assert.equal(wallById.get('w-ext-east-bed2-south')?.end.y, 1104);
+
+  // 10. Balcony 1 solid parapet & NE shaft nib
+  assert.equal(opById.get('railing-balcony1-west')?.kind, 'parapet');
+  assert.equal(opById.get('door-dining-balcony1')?.wallId, 'w-int-dining-balcony1');
+  assert.ok(
+    TYPE_A1_PLAN.architecturalDetails?.some(
+      (d) => d.id === 'detail-balcony1-ne-shaft-nib' && d.kind === 'shaft-nib'
+    )
+  );
+});
+

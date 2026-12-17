@@ -116,7 +116,7 @@ function pointInPolygon(pt: Point2D, poly: Point2D[]): boolean {
 export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidationReport {
   const checks: ValidationCheckResult[] = [];
 
-  // 1. Duplicate IDs across rooms, walls, openings
+  // 1. Duplicate IDs across rooms, walls, openings & architectural details
   const seenIds = new Map<string, string[]>();
   const registerId = (id: string, kind: string) => {
     const arr = seenIds.get(id) ?? [];
@@ -124,21 +124,27 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
     seenIds.set(id, arr);
   };
   data.rooms.forEach((r) => registerId(r.id, 'room'));
+  let wallOpeningCount = 0;
   data.walls.forEach((w) => {
     registerId(w.id, 'wall');
-    w.openings.forEach((o) => registerId(o.id, 'opening'));
+    w.openings.forEach((o) => {
+      registerId(o.id, 'opening');
+      wallOpeningCount += 1;
+    });
   });
+  (data.architecturalDetails ?? []).forEach((d) => registerId(d.id, 'architectural-detail'));
+  const detailCount = data.architecturalDetails?.length ?? 0;
   const duplicates = [...seenIds.entries()].filter(([, kinds]) => kinds.length > 1);
   checks.push({
     id: 'chk-duplicate-ids',
     scope: 'internal-geometry',
     category: 'ids',
-    title: 'Unique Identifiers Across Rooms, Walls & Openings',
+    title: 'Unique Identifiers Across Rooms, Walls, Openings & Details',
     severity: 'error',
     passed: duplicates.length === 0,
     details:
       duplicates.length === 0
-        ? `All ${seenIds.size} identifiers (15 rooms, ${data.walls.length} walls, ${data.doors.length + data.windows.length} openings) are unique.`
+        ? `All ${seenIds.size} identifiers (${data.rooms.length} rooms, ${data.walls.length} walls, ${wallOpeningCount} wall openings/parapets, ${detailCount} architectural details) are unique.`
         : `Duplicate IDs found: ${duplicates.map(([id]) => id).join(', ')}`,
     affectedIds: duplicates.map(([id]) => id),
   });
@@ -303,12 +309,12 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
     id: 'chk-openings-on-walls',
     scope: 'internal-geometry',
     category: 'openings',
-    title: 'All Doors, Windows & Ventilators Lie on Referenced Walls',
+    title: 'All Doors, Windows, Ventilators & Parapets Lie on Referenced Walls',
     severity: 'error',
     passed: misplacedOpenings.length === 0,
     details:
       misplacedOpenings.length === 0
-        ? `All ${allOpenings.length} openings lie collinearly within their referenced wall segments.`
+        ? `All ${allOpenings.length} openings (doors, windows, ventilators & parapets) lie collinearly within their referenced wall segments.`
         : `Misplaced openings: ${misplacedOpenings.join('; ')}`,
     affectedIds: misplacedOpenings,
   });
@@ -463,6 +469,11 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
       }
     }
   }
+  for (const detail of data.architecturalDetails ?? []) {
+    if (detail.status !== 'provisional-scaled-from-cad') {
+      classificationIssues.push(`${detail.id} detail placement not marked provisional-scaled-from-cad`);
+    }
+  }
 
   checks.push({
     id: 'chk-classification-honesty',
@@ -473,7 +484,7 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
     passed: classificationIssues.length === 0,
     details:
       classificationIssues.length === 0
-        ? 'Schema metadata flags confirm ceiling height (280 cm), wall thicknesses, opening dimensions, global coordinates, and Balcony 2 & 3 projections are explicitly typed as provisional.'
+        ? 'Schema metadata flags confirm ceiling height (280 cm), wall thicknesses, opening & parapet dimensions, CAD-scaled counters/nibs, global coordinates, and Balcony 2 & 3 projections are explicitly typed as provisional.'
         : `Classification errors: ${classificationIssues.join('; ')}`,
     affectedIds: classificationIssues,
   });
@@ -509,9 +520,9 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
       status: 'requires-visual-inspection',
       requiresVisualInspection: true,
       description:
-        'Verify visually that structural walls, partition lines, door positions, swing arcs, windows, and ventilators match CAD symbols.',
+        'Verify visually that structural walls, non-structural Dress 1 partitions, door positions, swing arcs, windows, solid Balcony 1 parapet, and Kitchen/W-Area open counter match CAD symbols.',
       inspectionGuidance:
-        'Zoom into the Overlay Comparison around main entry, Kitchen, Bed 2 spine wall door, Bed 3 north door, and Toilet 2/3 ventilators.',
+        'Zoom into Overlay Comparison around Toilet 1 door & Dress 1 alcove, open Kitchen/W-Area counter, Kitchen/Bed 1/Bed 3 windows, Dress 2/Toilet 2 door swing, Bed 2 SE step, and Balcony 1 solid parapet + NE shaft nib.',
     },
     {
       id: 'cmp-exterior-projections',

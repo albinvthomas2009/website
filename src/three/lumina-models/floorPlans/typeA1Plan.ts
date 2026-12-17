@@ -115,7 +115,8 @@ export type WallOpeningKind =
   | 'window'
   | 'ventilator'
   | 'sliding-door'
-  | 'archway';
+  | 'archway'
+  | 'parapet';
 
 export interface WallOpeningSpec {
   id: string;
@@ -150,6 +151,8 @@ export interface WallOpeningSpec {
   verificationNotes: string;
 }
 
+export type WallKind = 'exterior' | 'interior-partition' | 'non-structural-alcove';
+
 export interface WallSegmentSpec {
   id: string;
   name: string;
@@ -162,7 +165,17 @@ export interface WallSegmentSpec {
   /** Wall placement/topology comes from visual CAD inspection. */
   placementStatus: 'provisional-scaled-from-cad';
   isExterior: boolean;
+  wallKind?: WallKind;
   openings: WallOpeningSpec[];
+}
+
+export interface ArchitecturalDetailFeature {
+  id: string;
+  kind: 'counter-line' | 'shaft-nib';
+  label: string;
+  points: Point2D[];
+  status: 'provisional-scaled-from-cad';
+  notes: string;
 }
 
 export interface ApartmentBoundary {
@@ -210,6 +223,7 @@ export interface TypeA1FloorPlanData {
   walls: WallSegmentSpec[];
   doors: WallOpeningSpec[];
   windows: WallOpeningSpec[];
+  architecturalDetails?: ArchitecturalDetailFeature[];
   verificationChecklist: {
     item: string;
     category: 'room-dimension' | 'coordinate-placement' | 'architectural-assumption' | 'exterior-feature' | 'opening' | 'orientation';
@@ -767,15 +781,15 @@ export const TYPE_A1_WALLS: WallSegmentSpec[] = [
         id: 'win-bed1-north',
         kind: 'window',
         wallId: 'w-ext-north-main',
-        start: { x: 280, y: 70 },
-        end: { x: 430, y: 70 },
-        widthCm: 150,
+        start: { x: 349, y: 70 },
+        end: { x: 467, y: 70 },
+        widthCm: 118,
         sillHeightCm: 85,
         openingTopCm: 225,
         positionStatus: 'verified-symbol-on-drawing',
         dimensionsStatus: 'provisional-assumption',
         verificationNotes:
-          'Cyan window symbol visible on Bed 1 Plan-North wall; 150 cm width and 85/225 cm sill/header are provisional assumptions.',
+          'Cyan window symbol visible on Bed 1 Plan-North wall (CAD-scaled ~349–467 cm); numeric width/sill/header are provisional assumptions.',
       },
       {
         id: 'vent-toilet1-north',
@@ -824,15 +838,15 @@ export const TYPE_A1_WALLS: WallSegmentSpec[] = [
         id: 'win-kitchen-east',
         kind: 'window',
         wallId: 'w-ext-east-kitchen',
-        start: { x: 1124, y: 310 },
-        end: { x: 1124, y: 430 },
-        widthCm: 120,
+        start: { x: 1124, y: 277 },
+        end: { x: 1124, y: 367 },
+        widthCm: 90,
         sillHeightCm: 95,
         openingTopCm: 225,
         positionStatus: 'verified-symbol-on-drawing',
         dimensionsStatus: 'provisional-assumption',
         verificationNotes:
-          'Cyan window symbol visible on Kitchen Plan-East wall; 120 cm width and sill/header are provisional assumptions.',
+          'Cyan window symbol visible on Kitchen Plan-East wall above the RCC column (CAD-scaled ~277–367 cm); numeric dimensions are provisional assumptions.',
       },
     ],
   },
@@ -889,9 +903,9 @@ export const TYPE_A1_WALLS: WallSegmentSpec[] = [
   },
   {
     id: 'w-ext-east-bed2',
-    name: 'Plan-East Exterior Wall (Bedroom 2)',
+    name: 'Plan-East Exterior Wall (Bedroom 2 Upper & Window Bay)',
     start: { x: 1244, y: 700 },
-    end: { x: 1244, y: 1104 },
+    end: { x: 1244, y: 1025 },
     thicknessCm: WALL_THICKNESS.EXTERIOR,
     thicknessStatus: WALL_THICKNESS.STATUS,
     thicknessNotes: WALL_THICKNESS.NOTES,
@@ -914,13 +928,37 @@ export const TYPE_A1_WALLS: WallSegmentSpec[] = [
       },
     ],
   },
+  {
+    id: 'w-ext-bed2-alcove-step',
+    name: 'Bedroom 2 South-East Wardrobe Alcove Step',
+    start: { x: 1244, y: 1025 },
+    end: { x: 1298, y: 1025 },
+    thicknessCm: WALL_THICKNESS.EXTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: true,
+    openings: [],
+  },
+  {
+    id: 'w-ext-east-bed2-south',
+    name: 'Plan-East Exterior Wall (Bedroom 2 South-East Stepped Bay)',
+    start: { x: 1298, y: 1025 },
+    end: { x: 1298, y: 1104 },
+    thicknessCm: WALL_THICKNESS.EXTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: true,
+    openings: [],
+  },
 
   // --- Plan-South Exterior Walls ---
   {
     id: 'w-ext-south-main',
     name: 'Plan-South Exterior Wall (Bed 3, Living & Bed 2 Wardrobe Envelope)',
     start: { x: 256, y: 1104 },
-    end: { x: 1244, y: 1104 },
+    end: { x: 1298, y: 1104 },
     thicknessCm: WALL_THICKNESS.EXTERIOR,
     thicknessStatus: WALL_THICKNESS.STATUS,
     thicknessNotes: WALL_THICKNESS.NOTES,
@@ -985,19 +1023,19 @@ export const TYPE_A1_WALLS: WallSegmentSpec[] = [
         id: 'win-bed1-west',
         kind: 'window',
         wallId: 'w-ext-west-main',
-        start: { x: 90, y: 145 },
-        end: { x: 90, y: 315 },
-        widthCm: 170,
+        start: { x: 90, y: 167 },
+        end: { x: 90, y: 320 },
+        widthCm: 153,
         sillHeightCm: 85,
         openingTopCm: 225,
         positionStatus: 'verified-symbol-on-drawing',
         dimensionsStatus: 'provisional-assumption',
         verificationNotes:
-          'Cyan window symbol visible on Bedroom 1 Plan-West wall adjacent to dashed projection; numeric dimensions are provisional.',
+          'Cyan window symbol visible on Bedroom 1 Plan-West wall (CAD-scaled ~167–320 cm) adjacent to dashed projection; numeric dimensions are provisional.',
       },
       {
         id: 'railing-balcony1-west',
-        kind: 'window',
+        kind: 'parapet',
         wallId: 'w-ext-west-main',
         start: { x: 90, y: 422 },
         end: { x: 90, y: 752 },
@@ -1007,21 +1045,21 @@ export const TYPE_A1_WALLS: WallSegmentSpec[] = [
         positionStatus: 'verified-symbol-on-drawing',
         dimensionsStatus: 'provisional-assumption',
         verificationNotes:
-          'Balcony 1 outer parapet wall line matching 330 cm balcony length; parapet height (105 cm) is a provisional assumption.',
+          'Solid black masonry parapet wall shown along Balcony 1 Plan-West edge (not glazed window); 105 cm parapet height is a provisional assumption.',
       },
       {
         id: 'win-bed3-west',
         kind: 'window',
         wallId: 'w-ext-west-main',
-        start: { x: 90, y: 840 },
-        end: { x: 90, y: 990 },
-        widthCm: 150,
+        start: { x: 90, y: 870 },
+        end: { x: 90, y: 1052 },
+        widthCm: 182,
         sillHeightCm: 85,
         openingTopCm: 225,
         positionStatus: 'verified-symbol-on-drawing',
         dimensionsStatus: 'provisional-assumption',
         verificationNotes:
-          'Cyan window symbol visible on Bedroom 3 Plan-West wall; width/sill/header are provisional assumptions.',
+          'Cyan window symbol visible on Bedroom 3 Plan-West wall (CAD-scaled ~870–1052 cm); width/sill/header are provisional assumptions.',
       },
       {
         id: 'vent-toilet3-west',
@@ -1088,21 +1126,9 @@ export const TYPE_A1_WALLS: WallSegmentSpec[] = [
   // --- Interior Partition Walls (Left / West Block) ---
   {
     id: 'w-int-bed1-toilet1',
-    name: 'Bedroom 1 / Toilet 1 Divider (stops at open Dress 1 passage)',
+    name: 'Bedroom 1 / Toilet 1 Divider (with Toilet 1 door)',
     start: { x: 546, y: 70 },
     end: { x: 546, y: 236 },
-    thicknessCm: WALL_THICKNESS.INTERIOR,
-    thicknessStatus: WALL_THICKNESS.STATUS,
-    thicknessNotes: WALL_THICKNESS.NOTES,
-    placementStatus: 'provisional-scaled-from-cad',
-    isExterior: false,
-    openings: [],
-  },
-  {
-    id: 'w-int-toilet1-dress1',
-    name: 'Toilet 1 / Dress 1 Divider (with Toilet 1 door)',
-    start: { x: 546, y: 236 },
-    end: { x: 808, y: 236 },
     thicknessCm: WALL_THICKNESS.INTERIOR,
     thicknessStatus: WALL_THICKNESS.STATUS,
     thicknessNotes: WALL_THICKNESS.NOTES,
@@ -1112,19 +1138,70 @@ export const TYPE_A1_WALLS: WallSegmentSpec[] = [
       {
         id: 'door-dress1-toilet1',
         kind: 'door',
-        wallId: 'w-int-toilet1-dress1',
-        start: { x: 556, y: 236 },
-        end: { x: 631, y: 236 },
-        widthCm: 75,
+        wallId: 'w-int-bed1-toilet1',
+        start: { x: 546, y: 161 },
+        end: { x: 546, y: 233 },
+        widthCm: 72,
         sillHeightCm: 0,
         openingTopCm: 215,
-        swingDirection: 'north-hinge-west',
+        swingDirection: 'east-hinge-south',
         positionStatus: 'verified-symbol-on-drawing',
         dimensionsStatus: 'provisional-assumption',
         verificationNotes:
-          'Door symbol shown on CAD between Dress 1 and Toilet 1, hinged on left (west) jamb swinging into Toilet 1; 75 cm width is provisional.',
+          'Toilet 1 door symbol verified on vertical wall w-int-bed1-toilet1 (~y=161–233 cm), hinged on bottom (south) jamb swinging east into Toilet 1; 72 cm width is provisional.',
       },
     ],
+  },
+  {
+    id: 'w-int-toilet1-dress1',
+    name: 'Toilet 1 / Dress 1 Solid Divider',
+    start: { x: 546, y: 236 },
+    end: { x: 808, y: 236 },
+    thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: false,
+    openings: [],
+  },
+  {
+    id: 'w-int-dress1-east',
+    name: 'Dress 1 / East Utility Niche Non-Structural Partition',
+    start: { x: 742, y: 236 },
+    end: { x: 742, y: 416 },
+    thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: false,
+    wallKind: 'non-structural-alcove',
+    openings: [],
+  },
+  {
+    id: 'w-int-dress1-south',
+    name: 'Dress 1 / Dining Vanity Alcove Non-Structural Partition',
+    start: { x: 546, y: 357 },
+    end: { x: 742, y: 357 },
+    thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: false,
+    wallKind: 'non-structural-alcove',
+    openings: [],
+  },
+  {
+    id: 'w-int-dress1-vanity-west',
+    name: 'Dining Vanity Alcove West Partition Return',
+    start: { x: 546, y: 357 },
+    end: { x: 546, y: 416 },
+    thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: false,
+    wallKind: 'non-structural-alcove',
+    openings: [],
   },
   {
     id: 'w-int-bed1-dining',
@@ -1252,34 +1329,7 @@ export const TYPE_A1_WALLS: WallSegmentSpec[] = [
   },
 
   // --- Interior Partition Walls (Right / East Block) ---
-  {
-    id: 'w-int-kitchen-warea',
-    name: 'Working Area / Kitchen Divider',
-    start: { x: 808, y: 236 },
-    end: { x: 1124, y: 236 },
-    thicknessCm: WALL_THICKNESS.INTERIOR,
-    thicknessStatus: WALL_THICKNESS.STATUS,
-    thicknessNotes: WALL_THICKNESS.NOTES,
-    placementStatus: 'provisional-scaled-from-cad',
-    isExterior: false,
-    openings: [
-      {
-        id: 'arch-kitchen-warea',
-        kind: 'archway',
-        wallId: 'w-int-kitchen-warea',
-        start: { x: 830, y: 236 },
-        end: { x: 940, y: 236 },
-        widthCm: 110,
-        sillHeightCm: 0,
-        openingTopCm: 220,
-        swingDirection: 'open',
-        positionStatus: 'verified-symbol-on-drawing',
-        dimensionsStatus: 'provisional-assumption',
-        verificationNotes:
-          'Open utility threshold shown on west side between Kitchen and Working Area; 110 cm opening width is provisional.',
-      },
-    ],
-  },
+  // NOTE: Kitchen / Working Area has NO masonry divider wall on CAD (open circulation + counter boundary in architecturalDetails).
   {
     id: 'w-int-kitchen-south',
     name: 'Kitchen / Dress 2 & Toilet 2 Divider',
@@ -1307,16 +1357,16 @@ export const TYPE_A1_WALLS: WallSegmentSpec[] = [
         id: 'door-dress2-toilet2',
         kind: 'door',
         wallId: 'w-int-dress2-toilet2',
-        start: { x: 965, y: 610 },
-        end: { x: 965, y: 685 },
-        widthCm: 75,
+        start: { x: 965, y: 618 },
+        end: { x: 965, y: 688 },
+        widthCm: 70,
         sillHeightCm: 0,
         openingTopCm: 215,
-        swingDirection: 'east-hinge-south',
+        swingDirection: 'east-hinge-north',
         positionStatus: 'verified-symbol-on-drawing',
         dimensionsStatus: 'provisional-assumption',
         verificationNotes:
-          'Door symbol verified between Dress 2 and Toilet 2, hinged on bottom (south) jamb swinging into Toilet 2; 75 cm width is provisional.',
+          'Door symbol verified between Dress 2 and Toilet 2 (~y=618–688 cm), hinged on top (north) jamb swinging south-east into Toilet 2; 70 cm width is provisional.',
       },
     ],
   },
@@ -1358,6 +1408,35 @@ export const TYPE_A1_WINDOWS: WallOpeningSpec[] = TYPE_A1_WALLS.flatMap((w) =>
   w.openings.filter((o) => o.kind === 'window' || o.kind === 'ventilator')
 );
 
+export const TYPE_A1_ARCHITECTURAL_DETAILS: ArchitecturalDetailFeature[] = [
+  {
+    id: 'detail-kitchen-warea-counter',
+    kind: 'counter-line',
+    label: 'Kitchen / Working Area Open Counter Edge',
+    points: [
+      { x: 880, y: 236 },
+      { x: 1114, y: 236 },
+    ],
+    status: 'provisional-scaled-from-cad',
+    notes:
+      'Open circulation on the west (~x=814–880 cm) connects Working Area and Kitchen; counter/overhead line spans x=880–1114 cm.',
+  },
+  {
+    id: 'detail-balcony1-ne-shaft-nib',
+    kind: 'shaft-nib',
+    label: 'Balcony 1 NE Corner Shaft Nib [X]',
+    points: [
+      { x: 196, y: 422 },
+      { x: 235, y: 422 },
+      { x: 235, y: 464 },
+      { x: 196, y: 464 },
+    ],
+    status: 'provisional-scaled-from-cad',
+    notes:
+      'Protruding service duct/shaft symbol visible inside the NE corner of Balcony 1 above door-dining-balcony1; exact duct dimensions unprinted.',
+  },
+];
+
 /**
  * Exterior footprint boundary polygon (provisional scaled CAD envelope) + verified RERA schedule.
  */
@@ -1369,7 +1448,9 @@ export const TYPE_A1_BOUNDARY: ApartmentBoundary = {
     { x: 1231, y: 532 },
     { x: 1231, y: 690 },
     { x: 1254, y: 690 },
-    { x: 1254, y: 1114 },
+    { x: 1254, y: 1015 },
+    { x: 1308, y: 1015 },
+    { x: 1308, y: 1114 },
     { x: 266, y: 1114 },
     { x: 266, y: 1331 },
     { x: 80, y: 1331 },
@@ -1382,7 +1463,7 @@ export const TYPE_A1_BOUNDARY: ApartmentBoundary = {
   },
   overallDimensionsStatus: 'provisional-scaled-from-cad',
   overallDimensionsNotes:
-    'Overall apartment exterior bounding dimensions are NOT printed on the PDF; boundary coordinates are scaled proportionally from the CAD plate (~1.48 cm/px).',
+    'Overall apartment exterior bounding dimensions are NOT printed on the PDF; boundary coordinates are scaled proportionally from the CAD plate (~1.47 cm/px).',
   reraCarpetSqFt: 1141,
   exclusiveBalconySqFt: 53,
   plinthSqFt: 1287,
@@ -1533,12 +1614,12 @@ export const TYPE_A1_VERIFICATION_CHECKLIST: TypeA1FloorPlanData['verificationCh
     status: 'provisional-assumption',
   },
   {
-    item: 'Door & Window Numeric Dimensions (Widths, Sills, Headers)',
+    item: 'Door, Window & Parapet Numeric Dimensions (Widths, Sills, Headers)',
     category: 'opening',
-    location: 'All 15 openings',
-    currentValue: 'Doors 75-100 cm · Windows 60-330 cm · Height 215-225 cm',
+    location: 'All 20 wall openings & parapet',
+    currentValue: 'Doors 70-100 cm · Windows 60-182 cm · Parapet 330 cm · Height 215-225 cm',
     notes:
-      'Opening existence, wall assignment, and swing directions are verified from CAD symbols; numeric widths, sill heights, and lintel heights are provisional assumptions.',
+      'Opening existence, wall assignment, parapet classification, and swing directions are traced from CAD symbols; numeric widths, sill/parapet heights, and lintel heights are provisional assumptions.',
     status: 'provisional-assumption',
   },
   {
@@ -1592,5 +1673,6 @@ export const TYPE_A1_PLAN: TypeA1FloorPlanData = {
   walls: TYPE_A1_WALLS,
   doors: TYPE_A1_DOORS,
   windows: TYPE_A1_WINDOWS,
+  architecturalDetails: TYPE_A1_ARCHITECTURAL_DETAILS,
   verificationChecklist: TYPE_A1_VERIFICATION_CHECKLIST,
 };
