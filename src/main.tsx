@@ -7,16 +7,24 @@ const TypeA1BlueprintValidation = React.lazy(
   () => import('./components/dev/TypeA1BlueprintValidation')
 );
 
-function isTypeA1ValidationRoute(): boolean {
-  if (!import.meta.env.DEV || typeof window === 'undefined') return false;
+const TypeA1ThreeDPreview = React.lazy(
+  () => import('./components/dev/TypeA1ThreeDPreview')
+);
+
+function getDevRoute(): 'type-a1-validation' | 'type-a1-3d' | null {
+  if (!import.meta.env.DEV || typeof window === 'undefined') return null;
   const params = new URLSearchParams(window.location.search);
-  return params.get('dev') === 'type-a1-validation';
+  const devParam = params.get('dev');
+  if (devParam === 'type-a1-validation') return 'type-a1-validation';
+  if (devParam === 'type-a1-3d') return 'type-a1-3d';
+  return null;
 }
 
 const rootElement = document.getElementById('root')!;
+const devRoute = getDevRoute();
 
 createRoot(rootElement).render(
-  isTypeA1ValidationRoute() ? (
+  devRoute === 'type-a1-validation' ? (
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-slate-100 text-sm text-slate-600">
@@ -25,6 +33,16 @@ createRoot(rootElement).render(
       }
     >
       <TypeA1BlueprintValidation />
+    </Suspense>
+  ) : devRoute === 'type-a1-3d' ? (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-stone-100 text-sm text-slate-600">
+          Loading Type A(1) 3D Procedural Model Preview...
+        </div>
+      }
+    >
+      <TypeA1ThreeDPreview />
     </Suspense>
   ) : (
     <App />
