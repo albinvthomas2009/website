@@ -27,6 +27,11 @@ import {
   type WallOpeningSpec,
   type WallSegmentSpec,
 } from './floorPlans/typeA1Plan';
+import {
+  createDollhouseMaterialPalette,
+  type DollhouseMaterialPalette,
+} from './proceduralMaterials';
+import { buildRoomFurnishingsGroup } from './buildRoomFurnishings';
 
 export const CM_TO_M = 0.01;
 export const SLAB_THICKNESS_M = 0.16;
@@ -36,6 +41,8 @@ export const ALCOVE_PARTITION_THICKNESS_M = 0.06;
 export interface BuildTypeA1ApartmentOptions {
   data?: TypeA1FloorPlanData;
   includeProvisionalProjections?: boolean;
+  includeFurnishings?: boolean;
+  includeCeiling?: boolean;
   doorOpenAngleDeg?: number;
   castShadows?: boolean;
   receiveShadows?: boolean;
@@ -62,6 +69,8 @@ export interface BuiltTypeA1Apartment {
   wallsGroup: THREE.Group;
   openingsGroup: THREE.Group;
   detailsGroup: THREE.Group;
+  ceilingGroup: THREE.Group;
+  furnishingGroups: THREE.Group[];
   registry: Map<string, TypeA1ApartmentRegistryItem>;
   items: TypeA1ApartmentRegistryItem[];
   bounds: THREE.Box3;
@@ -161,243 +170,6 @@ export function computeDoorSwingSpec(
   };
 }
 
-interface MaterialPalette {
-  slabConcrete: THREE.MeshStandardMaterial;
-  floorLivingDiningStone: THREE.MeshStandardMaterial;
-  floorBedroomOak: THREE.MeshStandardMaterial;
-  floorKitchenTile: THREE.MeshStandardMaterial;
-  floorUtilityTile: THREE.MeshStandardMaterial;
-  floorBathTile: THREE.MeshStandardMaterial;
-  floorDressingOak: THREE.MeshStandardMaterial;
-  floorBalconyDeck: THREE.MeshStandardMaterial;
-  provisionalProjectionFill: THREE.MeshStandardMaterial;
-  provisionalProjectionFrame: THREE.MeshStandardMaterial;
-  wallExteriorPlaster: THREE.MeshStandardMaterial;
-  wallInteriorPlaster: THREE.MeshStandardMaterial;
-  wallAlcovePartition: THREE.MeshStandardMaterial;
-  parapetCoping: THREE.MeshStandardMaterial;
-  doorFrameWood: THREE.MeshStandardMaterial;
-  doorLeafWood: THREE.MeshStandardMaterial;
-  brassHardware: THREE.MeshStandardMaterial;
-  aluminumFrame: THREE.MeshStandardMaterial;
-  windowGlass: THREE.MeshStandardMaterial;
-  louverMetal: THREE.MeshStandardMaterial;
-  counterBase: THREE.MeshStandardMaterial;
-  counterMarble: THREE.MeshStandardMaterial;
-  shaftPlaster: THREE.MeshStandardMaterial;
-  shaftCap: THREE.MeshStandardMaterial;
-  all: THREE.Material[];
-}
-
-function createMaterialPalette(): MaterialPalette {
-  const slabConcrete = new THREE.MeshStandardMaterial({
-    name: 'mat_slab_concrete',
-    color: '#34373D',
-    roughness: 0.85,
-    metalness: 0.05,
-  });
-  const floorLivingDiningStone = new THREE.MeshStandardMaterial({
-    name: 'mat_floor_living_dining_stone',
-    color: '#ECE6DA',
-    roughness: 0.36,
-    metalness: 0.04,
-  });
-  const floorBedroomOak = new THREE.MeshStandardMaterial({
-    name: 'mat_floor_bedroom_oak',
-    color: '#C7A27A',
-    roughness: 0.56,
-    metalness: 0.02,
-  });
-  const floorKitchenTile = new THREE.MeshStandardMaterial({
-    name: 'mat_floor_kitchen_tile',
-    color: '#DFDCD2',
-    roughness: 0.34,
-    metalness: 0.05,
-  });
-  const floorUtilityTile = new THREE.MeshStandardMaterial({
-    name: 'mat_floor_utility_tile',
-    color: '#D2CFC6',
-    roughness: 0.48,
-    metalness: 0.04,
-  });
-  const floorBathTile = new THREE.MeshStandardMaterial({
-    name: 'mat_floor_bath_tile',
-    color: '#CBD4D8',
-    roughness: 0.28,
-    metalness: 0.05,
-  });
-  const floorDressingOak = new THREE.MeshStandardMaterial({
-    name: 'mat_floor_dressing_oak',
-    color: '#BC946B',
-    roughness: 0.58,
-    metalness: 0.02,
-  });
-  const floorBalconyDeck = new THREE.MeshStandardMaterial({
-    name: 'mat_floor_balcony_deck',
-    color: '#B8AC99',
-    roughness: 0.76,
-    metalness: 0.02,
-  });
-  const provisionalProjectionFill = new THREE.MeshStandardMaterial({
-    name: 'mat_provisional_projection_fill',
-    color: '#EAB308',
-    transparent: true,
-    opacity: 0.24,
-    roughness: 0.65,
-    metalness: 0.0,
-    depthWrite: false,
-  });
-  const provisionalProjectionFrame = new THREE.MeshStandardMaterial({
-    name: 'mat_provisional_projection_frame',
-    color: '#CA8A04',
-    roughness: 0.5,
-    metalness: 0.1,
-  });
-  const wallExteriorPlaster = new THREE.MeshStandardMaterial({
-    name: 'mat_wall_exterior_plaster',
-    color: '#EAE3D6',
-    roughness: 0.84,
-    metalness: 0.0,
-  });
-  const wallInteriorPlaster = new THREE.MeshStandardMaterial({
-    name: 'mat_wall_interior_plaster',
-    color: '#F5F1E9',
-    roughness: 0.86,
-    metalness: 0.0,
-  });
-  const wallAlcovePartition = new THREE.MeshStandardMaterial({
-    name: 'mat_wall_alcove_partition',
-    color: '#E4DCD0',
-    roughness: 0.72,
-    metalness: 0.02,
-  });
-  const parapetCoping = new THREE.MeshStandardMaterial({
-    name: 'mat_parapet_coping',
-    color: '#A79E91',
-    roughness: 0.62,
-    metalness: 0.06,
-  });
-  const doorFrameWood = new THREE.MeshStandardMaterial({
-    name: 'mat_door_frame_walnut',
-    color: '#4F3B2C',
-    roughness: 0.48,
-    metalness: 0.05,
-  });
-  const doorLeafWood = new THREE.MeshStandardMaterial({
-    name: 'mat_door_leaf_teak',
-    color: '#9C724D',
-    roughness: 0.44,
-    metalness: 0.04,
-  });
-  const brassHardware = new THREE.MeshStandardMaterial({
-    name: 'mat_brass_hardware',
-    color: '#C7A364',
-    roughness: 0.28,
-    metalness: 0.82,
-  });
-  const aluminumFrame = new THREE.MeshStandardMaterial({
-    name: 'mat_aluminum_frame',
-    color: '#2F3338',
-    roughness: 0.38,
-    metalness: 0.55,
-  });
-  const windowGlass = new THREE.MeshStandardMaterial({
-    name: 'mat_window_glazing',
-    color: '#A9D3E6',
-    transparent: true,
-    opacity: 0.36,
-    roughness: 0.08,
-    metalness: 0.15,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  const louverMetal = new THREE.MeshStandardMaterial({
-    name: 'mat_ventilator_louver',
-    color: '#64748B',
-    roughness: 0.42,
-    metalness: 0.45,
-  });
-  const counterBase = new THREE.MeshStandardMaterial({
-    name: 'mat_counter_base_walnut',
-    color: '#5B4636',
-    roughness: 0.52,
-    metalness: 0.04,
-  });
-  const counterMarble = new THREE.MeshStandardMaterial({
-    name: 'mat_counter_marble_top',
-    color: '#F4F1EA',
-    roughness: 0.22,
-    metalness: 0.06,
-  });
-  const shaftPlaster = new THREE.MeshStandardMaterial({
-    name: 'mat_shaft_nib_plaster',
-    color: '#C8C2B8',
-    roughness: 0.82,
-    metalness: 0.02,
-  });
-  const shaftCap = new THREE.MeshStandardMaterial({
-    name: 'mat_shaft_nib_cap',
-    color: '#475569',
-    roughness: 0.65,
-    metalness: 0.15,
-  });
-
-  const all = [
-    slabConcrete,
-    floorLivingDiningStone,
-    floorBedroomOak,
-    floorKitchenTile,
-    floorUtilityTile,
-    floorBathTile,
-    floorDressingOak,
-    floorBalconyDeck,
-    provisionalProjectionFill,
-    provisionalProjectionFrame,
-    wallExteriorPlaster,
-    wallInteriorPlaster,
-    wallAlcovePartition,
-    parapetCoping,
-    doorFrameWood,
-    doorLeafWood,
-    brassHardware,
-    aluminumFrame,
-    windowGlass,
-    louverMetal,
-    counterBase,
-    counterMarble,
-    shaftPlaster,
-    shaftCap,
-  ];
-
-  return {
-    slabConcrete,
-    floorLivingDiningStone,
-    floorBedroomOak,
-    floorKitchenTile,
-    floorUtilityTile,
-    floorBathTile,
-    floorDressingOak,
-    floorBalconyDeck,
-    provisionalProjectionFill,
-    provisionalProjectionFrame,
-    wallExteriorPlaster,
-    wallInteriorPlaster,
-    wallAlcovePartition,
-    parapetCoping,
-    doorFrameWood,
-    doorLeafWood,
-    brassHardware,
-    aluminumFrame,
-    windowGlass,
-    louverMetal,
-    counterBase,
-    counterMarble,
-    shaftPlaster,
-    shaftCap,
-    all,
-  };
-}
-
 function createExtrudedPolygonY(
   polygonCm: Point2D[],
   centerCm: Point2D,
@@ -427,11 +199,11 @@ function createExtrudedPolygonY(
   return geo;
 }
 
-function roomMaterialFor(room: RoomSpaceSpec, mats: MaterialPalette): THREE.MeshStandardMaterial {
+function roomMaterialFor(room: RoomSpaceSpec, mats: DollhouseMaterialPalette): THREE.MeshStandardMaterial {
   switch (room.category) {
     case 'living':
     case 'dining':
-      return mats.floorLivingDiningStone;
+      return mats.floorLivingDiningMarble;
     case 'bedroom':
       return mats.floorBedroomOak;
     case 'dressing':
@@ -447,7 +219,7 @@ function roomMaterialFor(room: RoomSpaceSpec, mats: MaterialPalette): THREE.Mesh
         ? mats.provisionalProjectionFill
         : mats.floorBalconyDeck;
     default:
-      return mats.floorLivingDiningStone;
+      return mats.floorLivingDiningMarble;
   }
 }
 
@@ -586,12 +358,26 @@ function addBoxMesh(
   return mesh;
 }
 
+function pointInPolygonCm(px: number, py: number, polygon: Point2D[]): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const xi = polygon[i].x;
+    const yi = polygon[i].y;
+    const xj = polygon[j].x;
+    const yj = polygon[j].y;
+    const intersect = yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-9) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
 function buildWallWithOpenings(
   wall: WallSegmentSpec,
   trim: WallTrimInfo,
   centerCm: Point2D,
+  boundaryPolygonCm: Point2D[],
   clearHeightM: number,
-  mats: MaterialPalette,
+  mats: DollhouseMaterialPalette,
   shadowOpts: { cast: boolean; receive: boolean },
   geometries: THREE.BufferGeometry[]
 ): THREE.Group {
@@ -653,7 +439,18 @@ function buildWallWithOpenings(
     .filter((entry) => entry.u1 - entry.u0 > 0.01)
     .sort((a, b) => a.u0 - b.u0);
 
-  const addWallSpan = (segName: string, segU0: number, segU1: number, yLow: number, yHigh: number) => {
+  const ySkirtBase = SLAB_THICKNESS_M + FLOOR_FINISH_THICKNESS_M;
+  const skirtHeight = 0.075;
+  const skirtDepth = 0.012;
+
+  const addWallSpan = (
+    segName: string,
+    segU0: number,
+    segU1: number,
+    yLow: number,
+    yHigh: number,
+    options: { addCap?: boolean; addSkirting?: boolean } = {}
+  ) => {
     const len = segU1 - segU0;
     const h = yHigh - yLow;
     if (len <= 0.002 || h <= 0.002) return;
@@ -666,6 +463,61 @@ function buildWallWithOpenings(
     addBoxMesh(wallGroup, segName, w, h, d, x, yMid, z, mat, shadowOpts, geometries, {
       parentWallId: wall.id,
     });
+
+    // Clean architectural dollhouse cut-section wall cap
+    if (options.addCap) {
+      addBoxMesh(
+        wallGroup,
+        `${segName}_cap`,
+        w + 0.004,
+        0.014,
+        d + 0.004,
+        x,
+        yHigh + 0.007,
+        z,
+        mats.wallCutCap,
+        { cast: false, receive: shadowOpts.receive },
+        geometries
+      );
+    }
+
+    // Subtle walnut floor skirting trim exclusively on interior-facing wall sides
+    if (options.addSkirting && len > 0.24 && wall.wallKind !== 'non-structural-alcove') {
+      const skirtLen = Math.max(0.04, len - 0.16);
+      const uMidCm = uMid / CM_TO_M + (isHoriz ? centerCm.x : centerCm.y);
+      const vCm = vFixed / CM_TO_M + (isHoriz ? centerCm.y : centerCm.x);
+      const probeCm = 24;
+      const negInside = isHoriz
+        ? pointInPolygonCm(uMidCm, vCm - probeCm, boundaryPolygonCm)
+        : pointInPolygonCm(vCm - probeCm, uMidCm, boundaryPolygonCm);
+      const posInside = isHoriz
+        ? pointInPolygonCm(uMidCm, vCm + probeCm, boundaryPolygonCm)
+        : pointInPolygonCm(vCm + probeCm, uMidCm, boundaryPolygonCm);
+
+      const addFaceSkirt = (suffix: string, sign: 1 | -1) => {
+        const offset = sign * (thickM / 2 + skirtDepth / 2);
+        const sx = isHoriz ? uMid : vFixed + offset;
+        const sz = isHoriz ? vFixed + offset : uMid;
+        const sw = isHoriz ? skirtLen : skirtDepth;
+        const sd = isHoriz ? skirtDepth : skirtLen;
+        addBoxMesh(
+          wallGroup,
+          `${segName}_skirting_${suffix}`,
+          sw,
+          skirtHeight,
+          sd,
+          sx,
+          ySkirtBase + skirtHeight / 2,
+          sz,
+          mats.skirtingWalnut,
+          { cast: false, receive: shadowOpts.receive },
+          geometries
+        );
+      };
+
+      if (negInside) addFaceSkirt('neg', -1);
+      if (posInside) addFaceSkirt('pos', 1);
+    }
   };
 
   let cursor = uStart;
@@ -674,7 +526,14 @@ function buildWallWithOpenings(
   for (const { op, u0, u1 } of sortedOpenings) {
     if (u0 - cursor > 0.002) {
       pierIdx += 1;
-      addWallSpan(`${wall.id}_pier_${pierIdx}`, cursor, u0, SLAB_THICKNESS_M, SLAB_THICKNESS_M + wallHeight);
+      addWallSpan(
+        `${wall.id}_pier_${pierIdx}`,
+        cursor,
+        u0,
+        SLAB_THICKNESS_M,
+        SLAB_THICKNESS_M + wallHeight,
+        { addCap: true, addSkirting: true }
+      );
     }
 
     const sillM = op.sillHeightCm * CM_TO_M;
@@ -687,19 +546,20 @@ function buildWallWithOpenings(
         u0,
         u1,
         SLAB_THICKNESS_M,
-        SLAB_THICKNESS_M + sillM
+        SLAB_THICKNESS_M + sillM,
+        { addCap: false, addSkirting: op.kind !== 'parapet' }
       );
     }
 
     // Upper header lintel masonry above doors, windows, ventilators, sliding doors & archways
-    // Parapets have open sky above sillM (no lintel)
     if (op.kind !== 'parapet' && wallHeight - topM > 0.005) {
       addWallSpan(
         `${wall.id}_lintel_${op.id}`,
         u0,
         u1,
         SLAB_THICKNESS_M + topM,
-        SLAB_THICKNESS_M + wallHeight
+        SLAB_THICKNESS_M + wallHeight,
+        { addCap: true, addSkirting: false }
       );
     }
 
@@ -713,7 +573,8 @@ function buildWallWithOpenings(
       cursor,
       uEnd,
       SLAB_THICKNESS_M,
-      SLAB_THICKNESS_M + wallHeight
+      SLAB_THICKNESS_M + wallHeight,
+      { addCap: true, addSkirting: true }
     );
   }
 
@@ -725,7 +586,7 @@ function buildOpeningAssembly(
   wall: WallSegmentSpec,
   centerCm: Point2D,
   doorOpenAngleDeg: number,
-  mats: MaterialPalette,
+  mats: DollhouseMaterialPalette,
   shadowOpts: { cast: boolean; receive: boolean },
   geometries: THREE.BufferGeometry[]
 ): THREE.Group {
@@ -766,20 +627,22 @@ function buildOpeningAssembly(
   const topY = SLAB_THICKNESS_M + op.openingTopCm * CM_TO_M;
 
   if (op.kind === 'door') {
-    const frameThick = 0.045;
-    const frameDepth = wallThickM + 0.024;
+    const frameThick = 0.048;
+    const frameDepth = wallThickM + 0.028;
     const doorHeight = topY - yFloorBase;
     const clearWidth = Math.max(0.2, spanM - frameThick * 2);
 
-    // Door frame jambs + head
+    // Threshold sill & door frame jambs + protruding architrave trim
     if (isHoriz) {
-      addBoxMesh(opGroup, `${op.id}_jamb_west`, frameThick, doorHeight, frameDepth, x1 + frameThick / 2, yFloorBase + doorHeight / 2, cz, mats.doorFrameWood, shadowOpts, geometries);
-      addBoxMesh(opGroup, `${op.id}_jamb_east`, frameThick, doorHeight, frameDepth, x2 - frameThick / 2, yFloorBase + doorHeight / 2, cz, mats.doorFrameWood, shadowOpts, geometries);
-      addBoxMesh(opGroup, `${op.id}_jamb_head`, spanM, frameThick, frameDepth, cx, topY - frameThick / 2, cz, mats.doorFrameWood, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_threshold`, spanM, 0.008, wallThickM + 0.012, cx, yFloorBase + 0.004, cz, mats.parapetCoping, { cast: false, receive: shadowOpts.receive }, geometries);
+      addBoxMesh(opGroup, `${op.id}_jamb_west`, frameThick, doorHeight, frameDepth, x1 + frameThick / 2, yFloorBase + doorHeight / 2, cz, mats.doorFrameWalnut, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_jamb_east`, frameThick, doorHeight, frameDepth, x2 - frameThick / 2, yFloorBase + doorHeight / 2, cz, mats.doorFrameWalnut, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_jamb_head`, spanM + 0.03, frameThick, frameDepth + 0.006, cx, topY - frameThick / 2, cz, mats.doorFrameWalnut, shadowOpts, geometries);
     } else {
-      addBoxMesh(opGroup, `${op.id}_jamb_north`, frameDepth, doorHeight, frameThick, cx, yFloorBase + doorHeight / 2, z1 + frameThick / 2, mats.doorFrameWood, shadowOpts, geometries);
-      addBoxMesh(opGroup, `${op.id}_jamb_south`, frameDepth, doorHeight, frameThick, cx, yFloorBase + doorHeight / 2, z2 - frameThick / 2, mats.doorFrameWood, shadowOpts, geometries);
-      addBoxMesh(opGroup, `${op.id}_jamb_head`, frameDepth, frameThick, spanM, cx, topY - frameThick / 2, cz, mats.doorFrameWood, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_threshold`, wallThickM + 0.012, 0.008, spanM, cx, yFloorBase + 0.004, cz, mats.parapetCoping, { cast: false, receive: shadowOpts.receive }, geometries);
+      addBoxMesh(opGroup, `${op.id}_jamb_north`, frameDepth, doorHeight, frameThick, cx, yFloorBase + doorHeight / 2, z1 + frameThick / 2, mats.doorFrameWalnut, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_jamb_south`, frameDepth, doorHeight, frameThick, cx, yFloorBase + doorHeight / 2, z2 - frameThick / 2, mats.doorFrameWalnut, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_jamb_head`, frameDepth + 0.006, frameThick, spanM + 0.03, cx, topY - frameThick / 2, cz, mats.doorFrameWalnut, shadowOpts, geometries);
     }
 
     // Hinged door leaf pivoted accurately at CAD hinge side & swing quadrant
@@ -797,63 +660,69 @@ function buildOpeningAssembly(
       const hingeAtWest = (op.swingDirection ?? '').includes('hinge-west');
       const dirSign = hingeAtWest ? 1 : -1;
       const offsetX = dirSign * (frameThick + clearWidth / 2);
-      addBoxMesh(leafPivot, `${op.id}_leaf`, clearWidth, leafH, leafThick, offsetX, leafH / 2 + 0.004, 0, mats.doorLeafWood, shadowOpts, geometries);
-      // Lever handle on latch side
+      addBoxMesh(leafPivot, `${op.id}_leaf`, clearWidth, leafH, leafThick, offsetX, leafH / 2 + 0.004, 0, mats.doorLeafTeak, shadowOpts, geometries);
+      // Recessed stile/rail trim insets
+      addBoxMesh(leafPivot, `${op.id}_panel_upper`, clearWidth * 0.68, leafH * 0.42, leafThick + 0.008, offsetX, leafH * 0.72, 0, mats.doorPanelRecess, { cast: false, receive: false }, geometries);
+      addBoxMesh(leafPivot, `${op.id}_panel_lower`, clearWidth * 0.68, leafH * 0.34, leafThick + 0.008, offsetX, leafH * 0.28, 0, mats.doorPanelRecess, { cast: false, receive: false }, geometries);
       const handleX = dirSign * (frameThick + clearWidth - 0.09);
-      addBoxMesh(leafPivot, `${op.id}_handle`, 0.11, 0.022, leafThick + 0.06, handleX, 1.0, 0, mats.brassHardware, shadowOpts, geometries);
+      addBoxMesh(leafPivot, `${op.id}_handle`, 0.11, 0.022, leafThick + 0.065, handleX, 1.0, 0, mats.brassHardware, shadowOpts, geometries);
     } else {
       const hingeAtNorth = (op.swingDirection ?? '').includes('hinge-north');
       const dirSign = hingeAtNorth ? 1 : -1;
       const offsetZ = dirSign * (frameThick + clearWidth / 2);
-      addBoxMesh(leafPivot, `${op.id}_leaf`, leafThick, leafH, clearWidth, 0, leafH / 2 + 0.004, offsetZ, mats.doorLeafWood, shadowOpts, geometries);
+      addBoxMesh(leafPivot, `${op.id}_leaf`, leafThick, leafH, clearWidth, 0, leafH / 2 + 0.004, offsetZ, mats.doorLeafTeak, shadowOpts, geometries);
+      addBoxMesh(leafPivot, `${op.id}_panel_upper`, leafThick + 0.008, leafH * 0.42, clearWidth * 0.68, 0, leafH * 0.72, offsetZ, mats.doorPanelRecess, { cast: false, receive: false }, geometries);
+      addBoxMesh(leafPivot, `${op.id}_panel_lower`, leafThick + 0.008, leafH * 0.34, clearWidth * 0.68, 0, leafH * 0.28, offsetZ, mats.doorPanelRecess, { cast: false, receive: false }, geometries);
       const handleZ = dirSign * (frameThick + clearWidth - 0.09);
-      addBoxMesh(leafPivot, `${op.id}_handle`, leafThick + 0.06, 0.022, 0.11, 0, 1.0, handleZ, mats.brassHardware, shadowOpts, geometries);
+      addBoxMesh(leafPivot, `${op.id}_handle`, leafThick + 0.065, 0.022, 0.11, 0, 1.0, handleZ, mats.brassHardware, shadowOpts, geometries);
     }
 
     opGroup.add(leafPivot);
   } else if (op.kind === 'archway') {
-    const trimThick = 0.03;
-    const trimDepth = wallThickM + 0.02;
+    const trimThick = 0.036;
+    const trimDepth = wallThickM + 0.024;
     const h = topY - yFloorBase;
     if (isHoriz) {
-      addBoxMesh(opGroup, `${op.id}_casing_west`, trimThick, h, trimDepth, x1 + trimThick / 2, yFloorBase + h / 2, cz, mats.doorFrameWood, shadowOpts, geometries);
-      addBoxMesh(opGroup, `${op.id}_casing_east`, trimThick, h, trimDepth, x2 - trimThick / 2, yFloorBase + h / 2, cz, mats.doorFrameWood, shadowOpts, geometries);
-      addBoxMesh(opGroup, `${op.id}_casing_head`, spanM, trimThick, trimDepth, cx, topY - trimThick / 2, cz, mats.doorFrameWood, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_casing_west`, trimThick, h, trimDepth, x1 + trimThick / 2, yFloorBase + h / 2, cz, mats.doorFrameWalnut, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_casing_east`, trimThick, h, trimDepth, x2 - trimThick / 2, yFloorBase + h / 2, cz, mats.doorFrameWalnut, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_casing_head`, spanM + 0.02, trimThick, trimDepth + 0.006, cx, topY - trimThick / 2, cz, mats.doorFrameWalnut, shadowOpts, geometries);
     } else {
-      addBoxMesh(opGroup, `${op.id}_casing_north`, trimDepth, h, trimThick, cx, yFloorBase + h / 2, z1 + trimThick / 2, mats.doorFrameWood, shadowOpts, geometries);
-      addBoxMesh(opGroup, `${op.id}_casing_south`, trimDepth, h, trimThick, cx, yFloorBase + h / 2, z2 - trimThick / 2, mats.doorFrameWood, shadowOpts, geometries);
-      addBoxMesh(opGroup, `${op.id}_casing_head`, trimDepth, trimThick, spanM, cx, topY - trimThick / 2, cz, mats.doorFrameWood, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_casing_north`, trimDepth, h, trimThick, cx, yFloorBase + h / 2, z1 + trimThick / 2, mats.doorFrameWalnut, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_casing_south`, trimDepth, h, trimThick, cx, yFloorBase + h / 2, z2 - trimThick / 2, mats.doorFrameWalnut, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_casing_head`, trimDepth + 0.006, trimThick, spanM + 0.02, cx, topY - trimThick / 2, cz, mats.doorFrameWalnut, shadowOpts, geometries);
     }
   } else if (op.kind === 'sliding-door') {
-    const frameThick = 0.05;
-    const frameDepth = wallThickM + 0.015;
+    const frameThick = 0.052;
+    const frameDepth = wallThickM + 0.02;
     const doorH = topY - yFloorBase;
-    // Outer track frame
     addBoxMesh(opGroup, `${op.id}_track_north`, frameDepth, doorH, frameThick, cx, yFloorBase + doorH / 2, z1 + frameThick / 2, mats.aluminumFrame, shadowOpts, geometries);
     addBoxMesh(opGroup, `${op.id}_track_south`, frameDepth, doorH, frameThick, cx, yFloorBase + doorH / 2, z2 - frameThick / 2, mats.aluminumFrame, shadowOpts, geometries);
     addBoxMesh(opGroup, `${op.id}_track_head`, frameDepth, frameThick, spanM, cx, topY - frameThick / 2, cz, mats.aluminumFrame, shadowOpts, geometries);
-    addBoxMesh(opGroup, `${op.id}_track_sill`, frameDepth, 0.025, spanM, cx, yFloorBase + 0.0125, cz, mats.aluminumFrame, shadowOpts, geometries);
+    addBoxMesh(opGroup, `${op.id}_track_sill`, frameDepth + 0.02, 0.026, spanM, cx, yFloorBase + 0.013, cz, mats.aluminumFrame, shadowOpts, geometries);
 
-    // Two staggered sliding glass panels
     const panelSpan = (spanM - frameThick * 2) * 0.54;
     const glassH = doorH - frameThick - 0.06;
-    const yPanelMid = yFloorBase + 0.025 + glassH / 2;
+    const yPanelMid = yFloorBase + 0.026 + glassH / 2;
     const offsetZ1 = z1 + frameThick + panelSpan / 2;
     const offsetZ2 = z2 - frameThick - panelSpan / 2;
 
-    addBoxMesh(opGroup, `${op.id}_panel1_glass`, 0.014, glassH, panelSpan, cx - 0.022, yPanelMid, offsetZ1, mats.windowGlass, { cast: false, receive: false }, geometries);
-    addBoxMesh(opGroup, `${op.id}_panel1_stile`, 0.036, glassH, 0.04, cx - 0.022, yPanelMid, offsetZ1 + panelSpan / 2, mats.aluminumFrame, shadowOpts, geometries);
+    addBoxMesh(opGroup, `${op.id}_panel1_glass`, 0.014, glassH, panelSpan, cx - 0.024, yPanelMid, offsetZ1, mats.windowGlass, { cast: false, receive: false }, geometries);
+    addBoxMesh(opGroup, `${op.id}_panel1_stile`, 0.036, glassH, 0.042, cx - 0.024, yPanelMid, offsetZ1 + panelSpan / 2, mats.aluminumFrame, shadowOpts, geometries);
+    addBoxMesh(opGroup, `${op.id}_panel1_stile_b`, 0.036, glassH, 0.042, cx - 0.024, yPanelMid, offsetZ1 - panelSpan / 2, mats.aluminumFrame, shadowOpts, geometries);
 
-    addBoxMesh(opGroup, `${op.id}_panel2_glass`, 0.014, glassH, panelSpan, cx + 0.022, yPanelMid, offsetZ2, mats.windowGlass, { cast: false, receive: false }, geometries);
-    addBoxMesh(opGroup, `${op.id}_panel2_stile`, 0.036, glassH, 0.04, cx + 0.022, yPanelMid, offsetZ2 - panelSpan / 2, mats.aluminumFrame, shadowOpts, geometries);
+    addBoxMesh(opGroup, `${op.id}_panel2_glass`, 0.014, glassH, panelSpan, cx + 0.024, yPanelMid, offsetZ2, mats.windowGlass, { cast: false, receive: false }, geometries);
+    addBoxMesh(opGroup, `${op.id}_panel2_stile`, 0.036, glassH, 0.042, cx + 0.024, yPanelMid, offsetZ2 - panelSpan / 2, mats.aluminumFrame, shadowOpts, geometries);
+    addBoxMesh(opGroup, `${op.id}_panel2_stile_b`, 0.036, glassH, 0.042, cx + 0.024, yPanelMid, offsetZ2 + panelSpan / 2, mats.aluminumFrame, shadowOpts, geometries);
   } else if (op.kind === 'window' || op.kind === 'ventilator') {
     const frameThick = 0.045;
-    const frameDepth = wallThickM + 0.016;
+    const frameDepth = wallThickM + 0.018;
     const openH = Math.max(0.25, topY - sillY);
     const yMid = sillY + openH / 2;
 
     if (isHoriz) {
-      addBoxMesh(opGroup, `${op.id}_frame_sill`, spanM, frameThick, frameDepth + 0.03, cx, sillY + frameThick / 2, cz, mats.aluminumFrame, shadowOpts, geometries);
+      // Chamfered stone outer window sill + dark aluminum casing
+      addBoxMesh(opGroup, `${op.id}_stone_sill`, spanM + 0.06, 0.028, wallThickM + 0.055, cx, sillY - 0.008, cz, mats.parapetCoping, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_frame_sill`, spanM, frameThick, frameDepth, cx, sillY + frameThick / 2, cz, mats.aluminumFrame, shadowOpts, geometries);
       addBoxMesh(opGroup, `${op.id}_frame_head`, spanM, frameThick, frameDepth, cx, topY - frameThick / 2, cz, mats.aluminumFrame, shadowOpts, geometries);
       addBoxMesh(opGroup, `${op.id}_frame_west`, frameThick, openH, frameDepth, x1 + frameThick / 2, yMid, cz, mats.aluminumFrame, shadowOpts, geometries);
       addBoxMesh(opGroup, `${op.id}_frame_east`, frameThick, openH, frameDepth, x2 - frameThick / 2, yMid, cz, mats.aluminumFrame, shadowOpts, geometries);
@@ -866,10 +735,9 @@ function buildOpeningAssembly(
         const bays = spanM >= 1.5 ? 3 : 2;
         for (let b = 1; b < bays; b++) {
           const mx = x1 + (spanM * b) / bays;
-          addBoxMesh(opGroup, `${op.id}_mullion_${b}`, 0.03, glassH, 0.045, mx, yMid, cz, mats.aluminumFrame, shadowOpts, geometries);
+          addBoxMesh(opGroup, `${op.id}_mullion_${b}`, 0.032, glassH, 0.05, mx, yMid, cz, mats.aluminumFrame, shadowOpts, geometries);
         }
       } else {
-        // Horizontal louver slats for toilet ventilators
         const bladeCount = 5;
         for (let l = 1; l <= bladeCount; l++) {
           const ly = sillY + (openH * l) / (bladeCount + 1);
@@ -878,7 +746,8 @@ function buildOpeningAssembly(
         }
       }
     } else {
-      addBoxMesh(opGroup, `${op.id}_frame_sill`, frameDepth + 0.03, frameThick, spanM, cx, sillY + frameThick / 2, cz, mats.aluminumFrame, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_stone_sill`, wallThickM + 0.055, 0.028, spanM + 0.06, cx, sillY - 0.008, cz, mats.parapetCoping, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_frame_sill`, frameDepth, frameThick, spanM, cx, sillY + frameThick / 2, cz, mats.aluminumFrame, shadowOpts, geometries);
       addBoxMesh(opGroup, `${op.id}_frame_head`, frameDepth, frameThick, spanM, cx, topY - frameThick / 2, cz, mats.aluminumFrame, shadowOpts, geometries);
       addBoxMesh(opGroup, `${op.id}_frame_north`, frameDepth, openH, frameThick, cx, yMid, z1 + frameThick / 2, mats.aluminumFrame, shadowOpts, geometries);
       addBoxMesh(opGroup, `${op.id}_frame_south`, frameDepth, openH, frameThick, cx, yMid, z2 - frameThick / 2, mats.aluminumFrame, shadowOpts, geometries);
@@ -891,7 +760,7 @@ function buildOpeningAssembly(
         const bays = spanM >= 1.5 ? 3 : 2;
         for (let b = 1; b < bays; b++) {
           const mz = z1 + (spanM * b) / bays;
-          addBoxMesh(opGroup, `${op.id}_mullion_${b}`, 0.045, glassH, 0.03, cx, yMid, mz, mats.aluminumFrame, shadowOpts, geometries);
+          addBoxMesh(opGroup, `${op.id}_mullion_${b}`, 0.05, glassH, 0.032, cx, yMid, mz, mats.aluminumFrame, shadowOpts, geometries);
         }
       } else {
         const bladeCount = 5;
@@ -903,13 +772,19 @@ function buildOpeningAssembly(
       }
     }
   } else if (op.kind === 'parapet') {
-    // Stone coping cap crowning the Balcony 1 solid masonry parapet (1.05 m height)
-    const copingH = 0.045;
-    const copingWidth = wallThickM + 0.04;
+    // Stone coping cap + dark charcoal metallic handrail atop Balcony 1 solid parapet
+    const copingH = 0.048;
+    const copingWidth = wallThickM + 0.05;
     if (isHoriz) {
       addBoxMesh(opGroup, `${op.id}_coping`, spanM, copingH, copingWidth, cx, sillY + copingH / 2, cz, mats.parapetCoping, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_handrail`, spanM, 0.03, 0.04, cx, sillY + copingH + 0.08, cz, mats.aluminumFrame, shadowOpts, geometries);
     } else {
       addBoxMesh(opGroup, `${op.id}_coping`, copingWidth, copingH, spanM, cx, sillY + copingH / 2, cz, mats.parapetCoping, shadowOpts, geometries);
+      addBoxMesh(opGroup, `${op.id}_handrail`, 0.04, 0.03, spanM, cx, sillY + copingH + 0.08, cz, mats.aluminumFrame, shadowOpts, geometries);
+      for (let i = 0; i <= 4; i++) {
+        const pz = z1 + 0.15 + ((spanM - 0.3) * i) / 4;
+        addBoxMesh(opGroup, `${op.id}_post_${i + 1}`, 0.024, 0.075, 0.024, cx, sillY + copingH + 0.037, pz, mats.aluminumFrame, shadowOpts, geometries);
+      }
     }
   }
 
@@ -920,7 +795,7 @@ function buildArchitecturalDetail(
   detail: ArchitecturalDetailFeature,
   centerCm: Point2D,
   clearHeightM: number,
-  mats: MaterialPalette,
+  mats: DollhouseMaterialPalette,
   shadowOpts: { cast: boolean; receive: boolean },
   geometries: THREE.BufferGeometry[]
 ): THREE.Group {
@@ -943,14 +818,14 @@ function buildArchitecturalDetail(
     const midX = (minX + maxX) / 2;
     const midZ = zs.reduce((acc, z) => acc + z, 0) / zs.length;
     const counterLen = Math.max(0.4, maxX - minX);
-    const counterDepth = 0.56;
+    const counterDepth = 0.58;
     const kickH = 0.1;
     const carcassH = 0.72;
     const topH = 0.04;
 
     addBoxMesh(detailGroup, `${detail.id}_toe_kick`, counterLen - 0.04, kickH, counterDepth - 0.08, midX, SLAB_THICKNESS_M + kickH / 2, midZ, mats.aluminumFrame, shadowOpts, geometries);
-    addBoxMesh(detailGroup, `${detail.id}_carcass`, counterLen, carcassH, counterDepth, midX, SLAB_THICKNESS_M + kickH + carcassH / 2, midZ, mats.counterBase, shadowOpts, geometries);
-    addBoxMesh(detailGroup, `${detail.id}_countertop`, counterLen + 0.04, topH, counterDepth + 0.05, midX, SLAB_THICKNESS_M + kickH + carcassH + topH / 2, midZ, mats.counterMarble, shadowOpts, geometries);
+    addBoxMesh(detailGroup, `${detail.id}_carcass`, counterLen, carcassH, counterDepth, midX, SLAB_THICKNESS_M + kickH + carcassH / 2, midZ, mats.kitchenCabinetOlive, shadowOpts, geometries);
+    addBoxMesh(detailGroup, `${detail.id}_countertop`, counterLen + 0.04, topH, counterDepth + 0.05, midX, SLAB_THICKNESS_M + kickH + carcassH + topH / 2, midZ, mats.darkGraniteCounter, shadowOpts, geometries);
   } else if (detail.kind === 'shaft-nib' && detail.points.length >= 3) {
     const xs = detail.points.map((p) => (p.x - centerCm.x) * CM_TO_M);
     const zs = detail.points.map((p) => (p.y - centerCm.y) * CM_TO_M);
@@ -974,6 +849,8 @@ function buildArchitecturalDetail(
 export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}): BuiltTypeA1Apartment {
   const data = options.data ?? TYPE_A1_PLAN;
   const includeProvisionalProjections = options.includeProvisionalProjections ?? true;
+  const includeFurnishings = options.includeFurnishings ?? true;
+  const includeCeiling = options.includeCeiling ?? false;
   const doorOpenAngleDeg = options.doorOpenAngleDeg ?? 48;
   const shadowOpts = {
     cast: options.castShadows ?? true,
@@ -987,7 +864,7 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
   };
   const clearHeightM = Number((CLEAR_CEILING_HEIGHT.VALUE_CM * CM_TO_M).toFixed(4));
 
-  const mats = createMaterialPalette();
+  const mats = createDollhouseMaterialPalette();
   const geometries: THREE.BufferGeometry[] = [];
 
   const group = new THREE.Group();
@@ -1009,7 +886,7 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
     items.push(item);
   };
 
-  // 1. Structural Apartment Floor Slab (from TYPE_A1_BOUNDARY.polygon)
+  // 1. Structural Apartment Floor Slab
   const slabGeo = createExtrudedPolygonY(data.boundary.polygon, centerCm, 0, SLAB_THICKNESS_M);
   geometries.push(slabGeo);
   const slabMesh = new THREE.Mesh(slabGeo, mats.slabConcrete);
@@ -1037,10 +914,20 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
     object: slabMesh,
   });
 
-  // 2. All 15 Individual Spaces (13 Confirmed Rooms + 2 Provisional Exterior Projections)
+  // 2. All 15 Individual Spaces + Styled Composite 3D Furnishings
   const roomsGroup = new THREE.Group();
   roomsGroup.name = 'rooms';
   group.add(roomsGroup);
+
+  const furnishingGroups: THREE.Group[] = [];
+  const furnishingCtx = {
+    centerCm,
+    yFloorM: SLAB_THICKNESS_M + FLOOR_FINISH_THICKNESS_M,
+    clearHeightM,
+    mats,
+    shadowOpts,
+    geometries,
+  };
 
   for (const room of data.rooms) {
     const isProvisionalProj =
@@ -1067,7 +954,6 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
 
     if (isProvisionalProj) {
       if (includeProvisionalProjections) {
-        // Non-walkable provisional window chajja / projection marker (no railings, not a balcony slab)
         const plateGeo = createExtrudedPolygonY(
           room.polygon,
           centerCm,
@@ -1081,7 +967,6 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
         plateMesh.receiveShadow = false;
         roomGroup.add(plateMesh);
 
-        // Perimeter frame bars visually echoing the CAD dashed exterior projection
         const xs = room.polygon.map((p) => (p.x - centerCm.x) * CM_TO_M);
         const zs = room.polygon.map((p) => (p.y - centerCm.y) * CM_TO_M);
         const minX = Math.min(...xs);
@@ -1100,7 +985,6 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
         room.id === 'room-13-balcony-1'
           ? room.polygon.map((pt) => ({
               ...pt,
-              // Keep Balcony 1 deck flush inside the 20 cm west parapet inner face (x=100)
               x: pt.x < 100 ? 100 : pt.x,
             }))
           : room.polygon;
@@ -1116,6 +1000,14 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
       floorMesh.castShadow = false;
       floorMesh.receiveShadow = shadowOpts.receive;
       roomGroup.add(floorMesh);
+
+      if (includeFurnishings) {
+        const furnGroup = buildRoomFurnishingsGroup(room, furnishingCtx);
+        if (furnGroup) {
+          roomGroup.add(furnGroup);
+          furnishingGroups.push(furnGroup);
+        }
+      }
     }
 
     roomsGroup.add(roomGroup);
@@ -1133,7 +1025,7 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
     });
   }
 
-  // 3. Exterior & Interior Walls (with real cut openings)
+  // 3. Exterior & Interior Walls (with cut openings, wall caps & skirting boards)
   const wallsGroup = new THREE.Group();
   wallsGroup.name = 'walls';
   group.add(wallsGroup);
@@ -1147,6 +1039,7 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
       wall,
       trim,
       centerCm,
+      data.boundary.polygon,
       clearHeightM,
       mats,
       shadowOpts,
@@ -1208,7 +1101,7 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
     }
   }
 
-  // 5. Documented Architectural Details (Kitchen Open Counter & Balcony 1 NE Shaft Nib)
+  // 5. Documented Architectural Details
   const detailsGroup = new THREE.Group();
   detailsGroup.name = 'architectural_details';
   group.add(detailsGroup);
@@ -1241,6 +1134,24 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
     });
   }
 
+  // 6. Removable Provisional Ceiling Slab (hidden by default for dollhouse cutaway)
+  const ceilingGroup = new THREE.Group();
+  ceilingGroup.name = 'ceiling_cutaway';
+  ceilingGroup.visible = includeCeiling;
+  const ceilingGeo = createExtrudedPolygonY(
+    data.boundary.polygon,
+    centerCm,
+    SLAB_THICKNESS_M + clearHeightM + 0.014,
+    0.05
+  );
+  geometries.push(ceilingGeo);
+  const ceilingMesh = new THREE.Mesh(ceilingGeo, mats.ceilingPlaster);
+  ceilingMesh.name = 'apartment_ceiling_slab';
+  ceilingMesh.castShadow = false;
+  ceilingMesh.receiveShadow = false;
+  ceilingGroup.add(ceilingMesh);
+  group.add(ceilingGroup);
+
   group.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(group);
 
@@ -1250,10 +1161,11 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
   });
 
   const unresolvedNotes = [
-    'Clear floor-to-ceiling height (280 cm) and 16 cm floor slab thickness are provisional modelling assumptions.',
+    'Clear floor-to-ceiling height (280 cm) and 16 cm floor slab thickness are provisional modelling assumptions (ceiling removable via toggle).',
     'Wall thicknesses (20 cm exterior / 12 cm masonry interior / 6 cm non-structural Dress 1 alcove) are unprinted on the marketing PDF.',
     'Door widths, sill heights, lintel headers, and global CAD pixel-scaled X/Y positions are provisional pending structural & joinery schedules.',
-    'Balcony 2 and Balcony 3 are represented as non-walkable provisional exterior projection plates (excluded from RERA 53 sq.ft balcony area).',
+    'All furniture and sanitary/kitchen fixture dimensions are visual staging assumptions styled from /assets/lumina/rooms/a1/ renders.',
+    'Balcony 2 and Balcony 3 remain un-furnished non-walkable provisional exterior projection plates (excluded from RERA 53 sq.ft balcony area).',
   ];
 
   return {
@@ -1262,6 +1174,8 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
     wallsGroup,
     openingsGroup,
     detailsGroup,
+    ceilingGroup,
+    furnishingGroups,
     registry,
     items,
     bounds,
@@ -1279,7 +1193,8 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
     },
     dispose: () => {
       geometries.forEach((g) => g.dispose());
-      mats.all.forEach((m) => m.dispose());
+      mats.allMaterials.forEach((m) => m.dispose());
+      mats.allTextures.forEach((t) => t.dispose());
     },
   };
 }

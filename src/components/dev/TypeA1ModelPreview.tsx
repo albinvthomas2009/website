@@ -173,7 +173,7 @@ export default function TypeA1ModelPreview() {
     details: 2,
   });
 
-  const [selectedId, setSelectedId] = useState<string | null>('room-01-living');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activePreset, setActivePreset] = useState<CameraPresetKey>('isometric');
   const [inspectorOpen, setInspectorOpen] = useState<boolean>(true);
   const [notesOpen, setNotesOpen] = useState<boolean>(false);
@@ -185,6 +185,8 @@ export default function TypeA1ModelPreview() {
     walls: true,
     openings: true,
     details: true,
+    furniture: true,
+    ceiling: false,
     provisionalBalconies: true,
     grid: true,
   });
@@ -274,15 +276,16 @@ export default function TypeA1ModelPreview() {
     grid.position.y = -0.002;
     scene.add(grid);
 
-    // Daylighting rig
-    const hemiLight = new THREE.HemisphereLight('#DCEBFF', '#B4A999', 0.85);
+    // Warm architectural daylighting rig
+    const hemiLight = new THREE.HemisphereLight('#E4EFFB', '#BEA88E', 0.92);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight('#FFF5E6', 1.85);
+    const keyLight = new THREE.DirectionalLight('#FFF3E0', 2.0);
     keyLight.position.set(-10, 16, 12);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.normalBias = 0.02;
     keyLight.shadow.camera.near = 2;
     keyLight.shadow.camera.far = 42;
     keyLight.shadow.camera.left = -10;
@@ -291,13 +294,15 @@ export default function TypeA1ModelPreview() {
     keyLight.shadow.camera.bottom = -10;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#D2E2F7', 0.48);
+    const fillLight = new THREE.DirectionalLight('#D2E2F7', 0.56);
     fillLight.position.set(11, 8, -10);
     scene.add(fillLight);
 
-    // Build procedural 3D Type A(1) apartment geometry
+    // Build procedural 3D Type A(1) furnished dollhouse geometry
     const built = buildTypeA1Apartment({
       includeProvisionalProjections: true,
+      includeFurnishings: true,
+      includeCeiling: false,
       doorOpenAngleDeg: 48,
       castShadows: !isSoftwareGl,
       receiveShadows: !isSoftwareGl,
@@ -506,7 +511,7 @@ export default function TypeA1ModelPreview() {
       raycaster.setFromCamera(pointerNdc, camera);
       const hits = raycaster.intersectObjects(built.group.children, true);
       for (const hit of hits) {
-        if (!hit.object.visible) continue;
+        if (!hit.object.visible || hit.object.name === 'apartment_ceiling_slab') continue;
         let curr: THREE.Object3D | null = hit.object;
         while (curr && curr !== built.group) {
           const cid = curr.userData?.id as string | undefined;
@@ -553,8 +558,7 @@ export default function TypeA1ModelPreview() {
     setUnresolvedNotes(built.geometryStats.unresolvedNotes);
     setStats(computedStats);
 
-    // Initial room selection highlight and first draw
-    selectItemById('room-01-living');
+    // Initial render of furnished dollhouse cutaway
     requestRender();
 
     return () => {
@@ -590,6 +594,10 @@ export default function TypeA1ModelPreview() {
     ctx.built.wallsGroup.visible = layers.walls;
     ctx.built.openingsGroup.visible = layers.openings;
     ctx.built.detailsGroup.visible = layers.details;
+    ctx.built.ceilingGroup.visible = layers.ceiling;
+    ctx.built.furnishingGroups.forEach((fg) => {
+      fg.visible = layers.rooms && layers.furniture;
+    });
     ctx.grid.visible = layers.grid;
 
     const b2 = ctx.built.roomsGroup.getObjectByName('room-14-balcony-2');
@@ -1059,9 +1067,11 @@ export default function TypeA1ModelPreview() {
           {(
             [
               ['rooms', 'Rooms'],
+              ['furniture', 'Furniture'],
               ['walls', 'Walls'],
               ['openings', 'Openings'],
               ['details', 'Details'],
+              ['ceiling', 'Ceiling'],
               ['provisionalBalconies', 'Balcony 2/3 Proj.'],
               ['grid', '1m Grid'],
             ] as Array<[keyof typeof layers, string]>

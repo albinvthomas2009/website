@@ -244,6 +244,8 @@ test('saved type_a1.glb is a valid binary glTF 2.0 model containing all canonica
     nodes?: Array<{ name?: string }>;
     materials?: Array<{ name?: string }>;
     meshes?: unknown[];
+    images?: unknown[];
+    textures?: unknown[];
   };
 
   const nodeNames = new Set((gltf.nodes ?? []).map((n) => n.name).filter(Boolean));
@@ -261,7 +263,9 @@ test('saved type_a1.glb is a valid binary glTF 2.0 model containing all canonica
       assert.ok(nodeNames.has(op.id), `GLB missing opening node ${op.id}`);
     }
   }
-  assert.ok((gltf.meshes?.length ?? 0) > 80);
+  assert.ok((gltf.meshes?.length ?? 0) > 650, `Expected >650 furnished meshes, got ${gltf.meshes?.length}`);
+  assert.ok((gltf.images?.length ?? 0) >= 8, `Expected embedded procedural PNG images, got ${gltf.images?.length}`);
+  assert.ok((gltf.textures?.length ?? 0) >= 8, `Expected embedded glTF textures, got ${gltf.textures?.length}`);
 });
 
 test('GLTFLoader can reload the exported type_a1.glb into a live Three.js scene', async () => {
@@ -270,27 +274,105 @@ test('GLTFLoader can reload the exported type_a1.glb into a live Three.js scene'
   const buf = fs.readFileSync(glbPath);
   const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
 
-  const loader = new GLTFLoader();
-  const loaded = await new Promise<{ scene: THREE.Group; meshCount: number }>((resolve, reject) => {
-    loader.parse(
-      ab,
-      '',
-      (gltf) => {
-        let meshCount = 0;
-        gltf.scene.traverse((obj) => {
-          if ((obj as THREE.Mesh).isMesh) meshCount += 1;
-        });
-        resolve({ scene: gltf.scene, meshCount });
-      },
-      (err) => reject(err)
-    );
-  });
+  const hadSelf = 'self' in globalThis;
+  const prevSelf = (globalThis as Record<string, unknown>).self;
+  if (!hadSelf) {
+    (globalThis as Record<string, unknown>).self = globalThis;
+  }
 
-  assert.ok(loaded.scene, 'GLTFLoader produced a valid scene');
-  assert.ok(loaded.meshCount > 80, `Expected > 80 meshes reloaded, got ${loaded.meshCount}`);
-  assert.ok(loaded.scene.getObjectByName('lumina_type_a1_apartment'));
-  assert.ok(loaded.scene.getObjectByName('room-01-living'));
-  assert.ok(loaded.scene.getObjectByName('room-14-balcony-2'));
-  assert.ok(loaded.scene.getObjectByName('room-15-balcony-3'));
+  try {
+    const loader = new GLTFLoader();
+    const loaded = await new Promise<{ scene: THREE.Group; meshCount: number }>((resolve, reject) => {
+      loader.parse(
+        ab,
+        '',
+        (gltf) => {
+          let meshCount = 0;
+          gltf.scene.traverse((obj) => {
+            if ((obj as THREE.Mesh).isMesh) meshCount += 1;
+          });
+          resolve({ scene: gltf.scene, meshCount });
+        },
+        (err) => reject(err)
+      );
+    });
+
+    assert.ok(loaded.scene, 'GLTFLoader produced a valid scene');
+    assert.ok(loaded.meshCount > 650, `Expected > 650 meshes reloaded, got ${loaded.meshCount}`);
+    assert.ok(loaded.scene.getObjectByName('lumina_type_a1_apartment'));
+    assert.ok(loaded.scene.getObjectByName('room-01-living'));
+    assert.ok(loaded.scene.getObjectByName('room-01-living_furnishings'));
+    assert.ok(loaded.scene.getObjectByName('room-14-balcony-2'));
+    assert.ok(loaded.scene.getObjectByName('room-15-balcony-3'));
+  } finally {
+    if (!hadSelf) {
+      delete (globalThis as Record<string, unknown>).self;
+    } else {
+      (globalThis as Record<string, unknown>).self = prevSelf;
+    }
+  }
 });
+
+test('furnishes all 13 confirmed rooms while keeping Balcony 2/3 un-furnished and stays lightweight', () => {
+  const built = buildTypeA1Apartment({ includeFurnishings: true, includeCeiling: false });
+  try {
+    assert.equal(built.furnishingGroups.length, 13);
+
+    const confirmedIds = TYPE_A1_PLAN.rooms
+      .filter((r) => r.featureClassification !== 'provisional-exterior-projection')
+      .map((r) => r.id);
+    assert.equal(confirmedIds.length, 13);
+
+    for (const id of confirmedIds) {
+      const furn = built.roomsGroup.getObjectByName(`${id}_furnishings`);
+      assert.ok(furn, `Expected furnishing group for ${id}`);
+      let childMeshes = 0;
+      furn.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh) childMeshes += 1;
+      });
+      assert.ok(childMeshes >= 3, `Expected >= 3 furniture/fixture meshes in ${id}, got ${childMeshes}`);
+    }
+
+    // Balcony 2 and 3 must stay strictly un-furnished provisional projections
+    assert.equal(built.roomsGroup.getObjectByName('room-14-balcony-2_furnishings'), undefined);
+    assert.equal(built.roomsGroup.getObjectByName('room-15-balcony-3_furnishings'), undefined);
+
+    // Removable ceiling starts hidden for dollhouse cutaway and can be toggled on
+    assert.ok(built.ceilingGroup);
+    assert.equal(built.ceilingGroup.visible, false);
+    assert.ok(built.ceilingGroup.getObjectByName('apartment_ceiling_slab'));
+
+    // Architectural trim upgrades: wall cut caps, interior-only skirting, door panel recess, window stone sill
+    assert.ok(built.wallsGroup.getObjectByName('w-ext-south-main_pier_1_cap'));
+    assert.ok(built.wallsGroup.getObjectByName('w-ext-south-main_pier_1_skirting_neg'));
+    assert.equal(built.wallsGroup.getObjectByName('w-ext-south-main_pier_1_skirting_pos'), undefined);
+    assert.ok(built.openingsGroup.getObjectByName('door-main-entrance_panel_upper'));
+    assert.ok(built.openingsGroup.getObjectByName('win-bed1-north_stone_sill'));
+
+    // Living marble & Bedroom oak floors carry DataTexture PBR color + bump maps
+    const livingFloor = built.roomsGroup.getObjectByName('room-01-living_floor') as THREE.Mesh;
+    const bed1Floor = built.roomsGroup.getObjectByName('room-03-bedroom-1_floor') as THREE.Mesh;
+    const livingMat = livingFloor.material as THREE.MeshStandardMaterial;
+    const bed1Mat = bed1Floor.material as THREE.MeshStandardMaterial;
+    assert.ok(livingMat.map instanceof THREE.DataTexture);
+    assert.ok(livingMat.bumpMap instanceof THREE.DataTexture);
+    assert.ok(bed1Mat.map instanceof THREE.DataTexture);
+    assert.ok(bed1Mat.bumpMap instanceof THREE.DataTexture);
+
+    // Lightweight Intel HD 520-friendly triangle budget check (< 30,000 triangles)
+    let triangles = 0;
+    built.group.traverse((obj) => {
+      const m = obj as THREE.Mesh;
+      if (m.isMesh && m.geometry) {
+        triangles += m.geometry.index
+          ? m.geometry.index.count / 3
+          : m.geometry.attributes.position.count / 3;
+      }
+    });
+    assert.ok(triangles > 4000 && triangles < 30000, `Unexpected triangle count: ${triangles}`);
+  } finally {
+    built.dispose();
+  }
+});
+
 
