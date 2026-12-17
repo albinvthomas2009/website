@@ -263,3 +263,34 @@ test('saved type_a1.glb is a valid binary glTF 2.0 model containing all canonica
   }
   assert.ok((gltf.meshes?.length ?? 0) > 80);
 });
+
+test('GLTFLoader can reload the exported type_a1.glb into a live Three.js scene', async () => {
+  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+  const glbPath = path.resolve(process.cwd(), 'public/assets/lumina/models/apartments/type_a1.glb');
+  const buf = fs.readFileSync(glbPath);
+  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+
+  const loader = new GLTFLoader();
+  const loaded = await new Promise<{ scene: THREE.Group; meshCount: number }>((resolve, reject) => {
+    loader.parse(
+      ab,
+      '',
+      (gltf) => {
+        let meshCount = 0;
+        gltf.scene.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh) meshCount += 1;
+        });
+        resolve({ scene: gltf.scene, meshCount });
+      },
+      (err) => reject(err)
+    );
+  });
+
+  assert.ok(loaded.scene, 'GLTFLoader produced a valid scene');
+  assert.ok(loaded.meshCount > 80, `Expected > 80 meshes reloaded, got ${loaded.meshCount}`);
+  assert.ok(loaded.scene.getObjectByName('lumina_type_a1_apartment'));
+  assert.ok(loaded.scene.getObjectByName('room-01-living'));
+  assert.ok(loaded.scene.getObjectByName('room-14-balcony-2'));
+  assert.ok(loaded.scene.getObjectByName('room-15-balcony-3'));
+});
+

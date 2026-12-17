@@ -7,8 +7,8 @@ const TypeA1BlueprintValidation = React.lazy(
   () => import('./components/dev/TypeA1BlueprintValidation')
 );
 
-const TypeA1ThreeDPreview = React.lazy(
-  () => import('./components/dev/TypeA1ThreeDPreview')
+const TypeA1ModelPreview = React.lazy(
+  () => import('./components/dev/TypeA1ModelPreview')
 );
 
 function getDevRoute(): 'type-a1-validation' | 'type-a1-3d' | null {
@@ -42,7 +42,7 @@ createRoot(rootElement).render(
         </div>
       }
     >
-      <TypeA1ThreeDPreview />
+      <TypeA1ModelPreview />
     </Suspense>
   ) : (
     <App />
