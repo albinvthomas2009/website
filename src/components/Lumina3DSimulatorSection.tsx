@@ -32,6 +32,12 @@ import {
   findBuildingLevelById,
   type BuildingLevelId,
 } from '../data/luminaBuildingFloors';
+import {
+  BUILDING_DUSK_BACKGROUND_HEX,
+  clampBuildingPanTarget,
+  findConceptFloorWorldRegion,
+  getBuildingMaxDistance,
+} from '../data/luminaBuildingConceptMap';
 import { buildLuminaApartmentScene } from '../three/buildLuminaApartment';
 import { buildLuminaBuildingScene } from '../three/buildLuminaBuilding';
 import { hasInteractive3DRoom } from '../data/lumina3DRoomRegistry';
@@ -68,8 +74,8 @@ function detectSoftwareWebGl(): boolean {
   }
 }
 
-const BUILDING_DEFAULT_CAMERA_POS = new THREE.Vector3(42.5, 33.5, 51.5);
-const BUILDING_DEFAULT_TARGET = new THREE.Vector3(0.0, 20.5, 0.0);
+const BUILDING_DESKTOP_TARGET = new THREE.Vector3(0.0, 0.0, 0.0);
+const BUILDING_MOBILE_TARGET = new THREE.Vector3(0.26, 0.12, 0.0);
 
 const APARTMENT_DEFAULT_CAMERA_POS = new THREE.Vector3(9.4, 13.4, 13.8);
 const APARTMENT_DEFAULT_TARGET = new THREE.Vector3(0.0, 1.35, -0.25);
@@ -105,6 +111,7 @@ export function Lumina3DSimulatorSection({
   const [showMarkers, setShowMarkers] = useState<boolean>(true);
   const [webglReady, setWebglReady] = useState<boolean>(false);
   const [webglFailed, setWebglFailed] = useState<boolean>(false);
+  const [buildingImageFailed, setBuildingImageFailed] = useState<boolean>(false);
   const [cameraTelemetry, setCameraTelemetry] = useState<{ yaw: number; dist: number }>({
     yaw: 0,
     dist: 16,
@@ -234,8 +241,15 @@ export function Lumina3DSimulatorSection({
 
     const scene = new THREE.Scene();
     const initLight = evaluateDayNightLighting(lightingTRef.current);
-    scene.background = new THREE.Color(initLight.backgroundHex);
-    scene.fog = new THREE.Fog(initLight.fogHex, 48, 120);
+    scene.background = new THREE.Color(
+      viewLevelRef.current === 'building'
+        ? BUILDING_DUSK_BACKGROUND_HEX
+        : initLight.backgroundHex
+    );
+    scene.fog =
+      viewLevelRef.current === 'building'
+        ? null
+        : new THREE.Fog(initLight.fogHex, 28, 62);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
@@ -284,7 +298,15 @@ export function Lumina3DSimulatorSection({
     groundMesh.receiveShadow = true;
     scene.add(groundMesh);
 
-    const building = buildLuminaBuildingScene(isSoftwareGl);
+    const building = buildLuminaBuildingScene(isSoftwareGl, {
+      maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
+      onTextureLoad: () => {
+        if (!disposed) requestRender();
+      },
+      onTextureError: () => {
+        if (!disposed) setBuildingImageFailed(true);
+      },
+    });
     scene.add(building.root);
 
     const apartment = buildLuminaApartmentScene(isSoftwareGl, DEFAULT_3D_HEIGHT_CONFIG);
@@ -303,13 +325,17 @@ export function Lumina3DSimulatorSection({
     let lastReportDist = Number.NaN;
 
     function getDefaultBuildingPose(aspect: number) {
-      const distScale = aspect < 1 ? Math.min(1.42, 0.94 / Math.max(aspect, 0.52)) : 1;
-      const offset = BUILDING_DEFAULT_CAMERA_POS.clone()
-        .sub(BUILDING_DEFAULT_TARGET)
-        .multiplyScalar(distScale);
+      const fov = aspect < 0.85 ? 44 : aspect < 1.15 ? 42 : 40;
+      const maxZ = getBuildingMaxDistance(aspect, fov);
+      if (aspect < 0.85) {
+        return {
+          pos: new THREE.Vector3(BUILDING_MOBILE_TARGET.x, BUILDING_MOBILE_TARGET.y, maxZ),
+          target: BUILDING_MOBILE_TARGET.clone(),
+        };
+      }
       return {
-        pos: BUILDING_DEFAULT_TARGET.clone().add(offset),
-        target: BUILDING_DEFAULT_TARGET.clone(),
+        pos: new THREE.Vector3(0.0, 0.0, maxZ),
+        target: BUILDING_DESKTOP_TARGET.clone(),
       };
     }
 
@@ -324,6 +350,17 @@ export function Lumina3DSimulatorSection({
       };
     }
 
+    function clampBuildingCameraState() {
+      const aspect = cachedW / cachedH;
+      const fov = camera.fov;
+      const maxZ = getBuildingMaxDistance(aspect, fov);
+      const minZ = 6.2;
+      const curZ = Math.min(maxZ, Math.max(minZ, Math.abs(camera.position.z) || maxZ));
+      const [tx, ty] = clampBuildingPanTarget(controls.target.x, controls.target.y, curZ, aspect, fov);
+      controls.target.set(tx, ty, 0);
+      camera.position.set(tx, ty, curZ);
+    }
+
     function configureControlsForLevel(level: ResidenceViewLevel, preservePose: boolean) {
       hasCameraTransition = false;
       const aspect = cachedW / cachedH;
@@ -331,24 +368,36 @@ export function Lumina3DSimulatorSection({
         building.root.visible = true;
         apartment.root.visible = false;
         groundMesh.visible = false;
-        camera.fov = aspect < 0.85 ? 50 : 42;
+        camera.fov = aspect < 0.85 ? 44 : aspect < 1.15 ? 42 : 40;
         camera.updateProjectionMatrix();
 
-        if (scene.fog instanceof THREE.Fog) {
-          scene.fog.near = 75;
-          scene.fog.far = 175;
-        }
+        (scene.background as THREE.Color).set(BUILDING_DUSK_BACKGROUND_HEX);
+        scene.fog = null;
 
-        controls.minDistance = 13;
-        controls.maxDistance = 105;
-        controls.minPolarAngle = 0.14;
-        controls.maxPolarAngle = Math.PI * 0.485;
+        const maxZ = getBuildingMaxDistance(aspect, camera.fov);
+
+        controls.enableRotate = false;
+        controls.enableZoom = true;
+        controls.enablePan = true;
+        controls.screenSpacePanning = true;
+        controls.mouseButtons = {
+          LEFT: THREE.MOUSE.PAN,
+          MIDDLE: THREE.MOUSE.DOLLY,
+          RIGHT: THREE.MOUSE.PAN,
+        };
+        controls.touches = {
+          ONE: THREE.TOUCH.PAN,
+          TWO: THREE.TOUCH.DOLLY_PAN,
+        };
+        controls.minDistance = 6.2;
+        controls.maxDistance = maxZ;
 
         if (!preservePose) {
           const def = getDefaultBuildingPose(aspect);
           camera.position.copy(def.pos);
           controls.target.copy(def.target);
         }
+        clampBuildingCameraState();
       } else {
         building.root.visible = false;
         apartment.root.visible = true;
@@ -356,11 +405,23 @@ export function Lumina3DSimulatorSection({
         camera.fov = aspect < 0.85 ? 52 : 40;
         camera.updateProjectionMatrix();
 
-        if (scene.fog instanceof THREE.Fog) {
-          scene.fog.near = 28;
-          scene.fog.far = 62;
-        }
+        const currentLight = evaluateDayNightLighting(lightingTRef.current);
+        (scene.background as THREE.Color).set(currentLight.backgroundHex);
+        scene.fog = new THREE.Fog(currentLight.fogHex, 28, 62);
 
+        controls.enableRotate = true;
+        controls.enableZoom = true;
+        controls.enablePan = true;
+        controls.screenSpacePanning = true;
+        controls.mouseButtons = {
+          LEFT: THREE.MOUSE.ROTATE,
+          MIDDLE: THREE.MOUSE.DOLLY,
+          RIGHT: THREE.MOUSE.PAN,
+        };
+        controls.touches = {
+          ONE: THREE.TOUCH.ROTATE,
+          TWO: THREE.TOUCH.DOLLY_PAN,
+        };
         controls.minDistance = 5.2;
         controls.maxDistance = 38;
         controls.minPolarAngle = 0.18;
@@ -411,7 +472,8 @@ export function Lumina3DSimulatorSection({
           hoverBadge.style.opacity = '0';
           hoverBadge.style.transform = 'translate3d(-9999px, -9999px, 0)';
         } else {
-          projVec.set(...hoverSpec.labelAnchorWorld);
+          const region = findConceptFloorWorldRegion(hoverSpec.id);
+          projVec.set(...(region ? region.badgeAnchorWorld : hoverSpec.labelAnchorWorld));
           projVec.project(camera);
           const px = (projVec.x * 0.5 + 0.5) * cachedW;
           const py = (-projVec.y * 0.5 + 0.5) * cachedH;
@@ -421,9 +483,11 @@ export function Lumina3DSimulatorSection({
           } else {
             hoverBadge.style.opacity = '1';
             hoverBadge.style.transform = `translate3d(${Math.min(
-              cachedW - 150,
-              Math.max(95, px)
-            ).toFixed(1)}px, ${Math.max(42, py).toFixed(1)}px, 0) translate(-50%, -50%)`;
+              cachedW - 125,
+              Math.max(105, px)
+            ).toFixed(1)}px, ${Math.min(cachedH - 44, Math.max(48, py)).toFixed(
+              1
+            )}px, 0) translate(-50%, -50%)`;
           }
         }
       }
@@ -490,7 +554,9 @@ export function Lumina3DSimulatorSection({
         }
 
         const dampingActive = controls.update();
-        if (viewLevelRef.current === 'apartment') {
+        if (viewLevelRef.current === 'building') {
+          clampBuildingCameraState();
+        } else {
           savedApartmentCameraRef.current.pos.copy(camera.position);
           savedApartmentCameraRef.current.target.copy(controls.target);
         }
@@ -524,9 +590,13 @@ export function Lumina3DSimulatorSection({
 
     applyLightingRef.current = (t: number) => {
       const s = evaluateDayNightLighting(t);
-      (scene.background as THREE.Color).set(s.backgroundHex);
-      if (scene.fog instanceof THREE.Fog) {
-        scene.fog.color.set(s.fogHex);
+      if (viewLevelRef.current === 'apartment') {
+        (scene.background as THREE.Color).set(s.backgroundHex);
+        if (scene.fog instanceof THREE.Fog) {
+          scene.fog.color.set(s.fogHex);
+        }
+      } else {
+        (scene.background as THREE.Color).set(BUILDING_DUSK_BACKGROUND_HEX);
       }
       scene.environmentIntensity = s.environmentIntensity;
       hemiLight.color.set(s.hemiSkyHex);
@@ -575,24 +645,28 @@ export function Lumina3DSimulatorSection({
 
     stepOrbitRef.current = (deltaYawRad: number, zoomMultiplier: number) => {
       const isBldg = viewLevelRef.current === 'building';
-      const minD = isBldg ? 13 : 5.2;
-      const maxD = isBldg ? 105 : 38;
       const curPos = hasCameraTransition ? desiredCamPos : camera.position;
       const curTarget = hasCameraTransition ? desiredTarget : controls.target;
 
-      const nextPos = computeOrbitStep(curPos, curTarget, deltaYawRad, zoomMultiplier, minD, maxD);
-      desiredCamPos.set(...nextPos);
-      desiredTarget.copy(curTarget);
-      hasCameraTransition = true;
-      lastTransitionTime = performance.now();
-
       if (isBldg) {
+        const aspect = cachedW / cachedH;
+        const maxZ = getBuildingMaxDistance(aspect, camera.fov);
+        const nextDist = Math.min(maxZ, Math.max(6.2, curPos.z * zoomMultiplier));
+        const [tx, ty] = clampBuildingPanTarget(curTarget.x, curTarget.y, nextDist, aspect, camera.fov);
+        desiredTarget.set(tx, ty, 0);
+        desiredCamPos.set(tx, ty, nextDist);
         userMovedBuildingCamera = true;
       } else {
+        const nextPos = computeOrbitStep(curPos, curTarget, deltaYawRad, zoomMultiplier, 5.2, 38);
+        desiredCamPos.set(...nextPos);
+        desiredTarget.copy(curTarget);
         savedApartmentCameraRef.current.pos.copy(desiredCamPos);
         savedApartmentCameraRef.current.target.copy(desiredTarget);
         savedApartmentCameraRef.current.isCustom = true;
       }
+
+      hasCameraTransition = true;
+      lastTransitionTime = performance.now();
       requestRender();
     };
 
@@ -628,9 +702,21 @@ export function Lumina3DSimulatorSection({
       setIsolateSelectedFloor(true);
       userMovedBuildingCamera = true;
 
-      // Focus camera cleanly toward selected story elevation
-      desiredCamPos.set(14.5, spec.centerY + 4.8, 17.5);
-      desiredTarget.set(0, spec.centerY, 0);
+      // Focus gently straight-on toward the selected floor on the exterior render
+      const region = findConceptFloorWorldRegion(levelId);
+      const focusX = region ? region.centerWorld[0] : 0;
+      const focusY = region ? region.centerWorld[1] : 0;
+      const aspect = cachedW / cachedH;
+      const targetZ = Math.min(getBuildingMaxDistance(aspect, camera.fov), 9.6);
+      const [clampedX, clampedY] = clampBuildingPanTarget(
+        focusX * 0.5,
+        focusY * 0.8,
+        targetZ,
+        aspect,
+        camera.fov
+      );
+      desiredTarget.set(clampedX, clampedY, 0);
+      desiredCamPos.set(clampedX, clampedY, targetZ);
       hasCameraTransition = true;
       lastTransitionTime = performance.now();
       requestRender();
@@ -665,7 +751,9 @@ export function Lumina3DSimulatorSection({
       }
     });
     controls.addEventListener('change', () => {
-      if (viewLevelRef.current === 'apartment') {
+      if (viewLevelRef.current === 'building') {
+        clampBuildingCameraState();
+      } else {
         savedApartmentCameraRef.current.pos.copy(camera.position);
         savedApartmentCameraRef.current.target.copy(controls.target);
       }
@@ -756,11 +844,16 @@ export function Lumina3DSimulatorSection({
       cachedH = Math.max(container.clientHeight, 400);
       camera.aspect = cachedW / cachedH;
       if (viewLevelRef.current === 'building') {
-        camera.fov = camera.aspect < 0.85 ? 50 : 42;
+        camera.fov = camera.aspect < 0.85 ? 44 : camera.aspect < 1.15 ? 42 : 40;
+        const maxZ = getBuildingMaxDistance(camera.aspect, camera.fov);
+        controls.maxDistance = maxZ;
         if (!userMovedBuildingCamera) {
           const def = getDefaultBuildingPose(camera.aspect);
           camera.position.copy(def.pos);
           controls.target.copy(def.target);
+          controls.update();
+        } else {
+          clampBuildingCameraState();
           controls.update();
         }
       } else {
@@ -850,10 +943,29 @@ export function Lumina3DSimulatorSection({
             </div>
           )}
 
+          {!webglFailed && viewLevel === 'building' && buildingImageFailed && (
+            <div
+              data-testid="building-render-error"
+              className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-[#1B2336] px-6 text-center text-white"
+            >
+              <p className="max-w-md text-base font-medium text-white/90">
+                Unable to load THE LUMINA exterior concept render. You can still launch the
+                interactive Floor 04 Lumina A(1) 3D apartment cutaway directly.
+              </p>
+              <button
+                type="button"
+                onClick={() => enterBuildingFloorRef.current?.('04')}
+                className="bg-[#ED1C2E] px-4 py-2 text-sm font-bold tracking-wide text-white uppercase hover:bg-[#C81424]"
+              >
+                Explore Floor 04 · A(1) 3D
+              </button>
+            </div>
+          )}
+
           {/* Unified Top Architectural HUD */}
           <div className="pointer-events-none absolute top-2.5 right-2.5 left-2.5 z-10 flex flex-col gap-1.5 sm:top-4 sm:right-5 sm:left-5 sm:gap-2">
             <div className="flex items-start justify-between gap-2">
-              <div className="pointer-events-auto min-w-0 flex-1 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-2.5 py-1.5 text-[#231F20] shadow-sm sm:flex-none sm:px-4 sm:py-2.5">
+              <div className="pointer-events-auto min-w-0 flex-1 border border-[#231F20]/15 bg-white px-2.5 py-1.5 text-[#231F20] shadow-sm sm:flex-none sm:px-4 sm:py-2.5">
                 <p
                   data-testid="residence-breadcrumb"
                   className="truncate text-[10px] font-semibold tracking-[0.12em] text-[#176D68] uppercase sm:text-[12px] sm:tracking-[0.14em]"
@@ -869,14 +981,14 @@ export function Lumina3DSimulatorSection({
                 </h2>
                 <p className="mt-0.5 hidden text-[12px] font-medium text-[#44403C] sm:block sm:text-[13px]">
                   {viewLevel === 'building'
-                    ? 'Hover any floor on the 3D tower and click Floors 04–12 to explore Lumina A(1)'
+                    ? 'Hover any floor on THE LUMINA exterior and click Floors 04–12 to explore Lumina A(1)'
                     : '3 BHK · 1,141 sq. ft. Carpet · Click any room marker (01–15) to step inside'}
                 </p>
               </div>
 
               {/* Floor Selector inside Apartment Mode (Floors 04–12) */}
               {viewLevel === 'apartment' && (
-                <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-2.5 py-1.5 shadow-sm sm:gap-2 sm:px-3.5 sm:py-2">
+                <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 border border-[#231F20]/15 bg-white px-2.5 py-1.5 shadow-sm sm:gap-2 sm:px-3.5 sm:py-2">
                   <label
                     htmlFor="simulator-floor-select"
                     className="text-[11px] font-semibold tracking-wide text-[#44403C] uppercase sm:text-[13px]"
@@ -915,31 +1027,35 @@ export function Lumina3DSimulatorSection({
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={() => stepOrbitRef.current?.(-Math.PI / 6, 1)}
-                aria-label="Rotate 3D view left"
-                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-2.5 sm:py-1.5 sm:text-[13px]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Rotate L</span>
-              </button>
+              {viewLevel === 'apartment' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => stepOrbitRef.current?.(-Math.PI / 6, 1)}
+                    aria-label="Rotate 3D view left"
+                    className="inline-flex min-h-[32px] shrink-0 items-center gap-1 border border-[#231F20]/15 bg-white px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-2.5 sm:py-1.5 sm:text-[13px]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">Rotate L</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => stepOrbitRef.current?.(Math.PI / 6, 1)}
-                aria-label="Rotate 3D view right"
-                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-2.5 sm:py-1.5 sm:text-[13px]"
-              >
-                <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Rotate R</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => stepOrbitRef.current?.(Math.PI / 6, 1)}
+                    aria-label="Rotate 3D view right"
+                    className="inline-flex min-h-[32px] shrink-0 items-center gap-1 border border-[#231F20]/15 bg-white px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-2.5 sm:py-1.5 sm:text-[13px]"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="hidden sm:inline">Rotate R</span>
+                  </button>
+                </>
+              )}
 
               <button
                 type="button"
                 onClick={() => stepOrbitRef.current?.(0, 0.82)}
                 aria-label="Zoom in 3D view"
-                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-2 py-1 text-[11px] font-semibold text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-2.5 sm:py-1.5 sm:text-[13px]"
+                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 border border-[#231F20]/15 bg-white px-2 py-1 text-[11px] font-semibold text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-2.5 sm:py-1.5 sm:text-[13px]"
               >
                 <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -948,7 +1064,7 @@ export function Lumina3DSimulatorSection({
                 type="button"
                 onClick={() => stepOrbitRef.current?.(0, 1.22)}
                 aria-label="Zoom out 3D view"
-                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-2 py-1 text-[11px] font-semibold text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-2.5 sm:py-1.5 sm:text-[13px]"
+                className="inline-flex min-h-[32px] shrink-0 items-center gap-1 border border-[#231F20]/15 bg-white px-2 py-1 text-[11px] font-semibold text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-2.5 sm:py-1.5 sm:text-[13px]"
               >
                 <ZoomOut className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -956,7 +1072,7 @@ export function Lumina3DSimulatorSection({
               <button
                 type="button"
                 onClick={() => resetCameraRef.current?.()}
-                className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-3 sm:py-1.5 sm:text-[13px]"
+                className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 border border-[#231F20]/15 bg-white px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-3 sm:py-1.5 sm:text-[13px]"
               >
                 <span>Reset View</span>
               </button>
@@ -967,7 +1083,7 @@ export function Lumina3DSimulatorSection({
                     type="button"
                     onClick={() => setShowMarkers((prev) => !prev)}
                     aria-pressed={showMarkers}
-                    className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-3 sm:py-1.5 sm:text-[13px]"
+                    className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 border border-[#231F20]/15 bg-white px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-3 sm:py-1.5 sm:text-[13px]"
                   >
                     {showMarkers ? (
                       <Eye className="h-3.5 w-3.5" aria-hidden="true" />
@@ -982,7 +1098,7 @@ export function Lumina3DSimulatorSection({
                     data-testid="view-technical-plan-btn"
                     aria-label="VIEW TECHNICAL PLAN"
                     onClick={onViewTechnicalPlan}
-                    className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-3 sm:py-1.5 sm:text-[13px]"
+                    className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 border border-[#231F20]/15 bg-white px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-[#231F20] shadow-sm transition-colors hover:border-[#176D68] hover:text-[#176D68] sm:min-h-[38px] sm:px-3 sm:py-1.5 sm:text-[13px]"
                   >
                     <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                     <span className="sm:hidden">Tech Plan</span>
@@ -998,11 +1114,11 @@ export function Lumina3DSimulatorSection({
             <div
               ref={buildingHoverBadgeRef}
               data-testid="building-floor-hover-badge"
-              className="pointer-events-none absolute top-0 left-0 z-20 border border-[#ED1C2E] bg-[#231F20] px-3 py-2 text-white shadow-lg transition-opacity duration-100"
+              className="pointer-events-auto absolute top-0 left-0 z-20 border border-[#ED1C2E] bg-[#231F20] px-3.5 py-2.5 text-white shadow-xl transition-opacity duration-100"
               style={{ opacity: 0, transform: 'translate3d(-9999px, -9999px, 0)' }}
             >
               {activeHoveredFloorSpec && (
-                <div className="min-w-[190px]">
+                <div className="min-w-[210px]">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-bold tracking-wide text-[#C5A36A] uppercase">
                       {activeHoveredFloorSpec.label}
@@ -1017,9 +1133,17 @@ export function Lumina3DSimulatorSection({
                       {activeHoveredFloorSpec.hasLuminaA1Cutaway ? '3D Interior' : 'Floor Specs'}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[12px] font-medium text-white/90">
+                  <p className="mt-1 text-[12px] font-medium text-white/90">
                     {activeHoveredFloorSpec.configurationsSummary}
                   </p>
+                  <button
+                    type="button"
+                    data-testid="badge-explore-floor-btn"
+                    onClick={() => enterBuildingFloorRef.current?.(activeHoveredFloorSpec.id)}
+                    className="mt-2.5 inline-flex w-full items-center justify-center gap-1 bg-[#ED1C2E] px-2.5 py-1 text-[11px] font-bold tracking-wide text-white uppercase transition-colors hover:bg-[#C81424]"
+                  >
+                    <span>Explore Floor {activeHoveredFloorSpec.shortCode} →</span>
+                  </button>
                 </div>
               )}
             </div>
@@ -1074,25 +1198,14 @@ export function Lumina3DSimulatorSection({
               </p>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNonA1LevelSheetId(null);
-                    enterBuildingFloorRef.current?.('04');
-                  }}
-                  className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 bg-[#ED1C2E] px-3 py-1.5 text-[12px] font-bold tracking-wide text-white uppercase transition-colors hover:bg-[#C81424]"
-                >
-                  <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Explore Floor 04 · A(1) 3D</span>
-                </button>
                 <a
                   href={nonA1LevelSpec.planPdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#231F20]/20 px-3 py-1.5 text-[12px] font-semibold text-[#231F20] transition-colors hover:border-[#176D68] hover:text-[#176D68]"
+                  className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 border border-[#231F20]/20 bg-[#231F20] px-3 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#176D68]"
                 >
                   <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>PDF Plan</span>
+                  <span>Download PDF Plan</span>
                 </a>
               </div>
             </div>
@@ -1150,69 +1263,71 @@ export function Lumina3DSimulatorSection({
             </div>
           )}
 
-          {/* Bottom-Center Day-to-Night Real-Time Lighting Slider (applies to Building & Apartment) */}
-          <div className="pointer-events-none absolute right-2.5 bottom-3 left-2.5 z-10 flex justify-center sm:right-4 sm:bottom-5 sm:left-4">
-            <div className="pointer-events-auto flex w-full max-w-xl flex-col gap-2 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-3 py-2.5 text-[#231F20] shadow-md sm:px-4 sm:py-3">
-              <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-                <div className="flex items-center gap-1.5 whitespace-nowrap text-[12px] font-semibold text-[#231F20] sm:text-[13px]">
-                  {lightingState.nearestPresetId === 'morning' && (
-                    <Sunrise className="h-4 w-4 text-[#C5A36A]" aria-hidden="true" />
-                  )}
-                  {lightingState.nearestPresetId === 'daylight' && (
-                    <Sun className="h-4 w-4 text-[#C5A36A]" aria-hidden="true" />
-                  )}
-                  {lightingState.nearestPresetId === 'sunset' && (
-                    <Sunset className="h-4 w-4 text-[#ED1C2E]" aria-hidden="true" />
-                  )}
-                  {lightingState.nearestPresetId === 'night' && (
-                    <Moon className="h-4 w-4 text-[#176D68]" aria-hidden="true" />
-                  )}
-                  <span>Lighting · {lightingState.nearestPresetLabel}</span>
+          {/* Bottom-Center Day-to-Night Real-Time Lighting Slider (Apartment Cutaway Mode) */}
+          {viewLevel === 'apartment' && (
+            <div className="pointer-events-none absolute right-2.5 bottom-3 left-2.5 z-10 flex justify-center sm:right-4 sm:bottom-5 sm:left-4">
+              <div className="pointer-events-auto flex w-full max-w-xl flex-col gap-2 border border-[#231F20]/15 bg-[#FFFFFF]/95 px-3 py-2.5 text-[#231F20] shadow-md sm:px-4 sm:py-3">
+                <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+                  <div className="flex items-center gap-1.5 whitespace-nowrap text-[12px] font-semibold text-[#231F20] sm:text-[13px]">
+                    {lightingState.nearestPresetId === 'morning' && (
+                      <Sunrise className="h-4 w-4 text-[#C5A36A]" aria-hidden="true" />
+                    )}
+                    {lightingState.nearestPresetId === 'daylight' && (
+                      <Sun className="h-4 w-4 text-[#C5A36A]" aria-hidden="true" />
+                    )}
+                    {lightingState.nearestPresetId === 'sunset' && (
+                      <Sunset className="h-4 w-4 text-[#ED1C2E]" aria-hidden="true" />
+                    )}
+                    {lightingState.nearestPresetId === 'night' && (
+                      <Moon className="h-4 w-4 text-[#176D68]" aria-hidden="true" />
+                    )}
+                    <span>Lighting · {lightingState.nearestPresetLabel}</span>
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-label="Lighting presets"
+                    className="grid grid-cols-4 gap-1 sm:flex sm:items-center"
+                  >
+                    {LIGHTING_PRESET_STOPS.map((preset) => {
+                      const isCurrent = lightingState.nearestPresetId === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => onChangeLightingT(preset.t)}
+                          aria-pressed={isCurrent}
+                          className={`px-2 py-1 text-center text-[11px] font-semibold transition-colors sm:text-[12px] ${
+                            isCurrent
+                              ? 'bg-[#231F20] text-white'
+                              : 'text-[#44403C] hover:bg-[#F2EFE9] hover:text-[#231F20]'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div
-                  role="group"
-                  aria-label="Lighting presets"
-                  className="grid grid-cols-4 gap-1 sm:flex sm:items-center"
-                >
-                  {LIGHTING_PRESET_STOPS.map((preset) => {
-                    const isCurrent = lightingState.nearestPresetId === preset.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => onChangeLightingT(preset.t)}
-                        aria-pressed={isCurrent}
-                        className={`px-2 py-1 text-center text-[11px] font-semibold transition-colors sm:text-[12px] ${
-                          isCurrent
-                            ? 'bg-[#231F20] text-white'
-                            : 'text-[#44403C] hover:bg-[#F2EFE9] hover:text-[#231F20]'
-                        }`}
-                      >
-                        {preset.label}
-                      </button>
-                    );
-                  })}
+                <div className="flex items-center gap-3">
+                  <label htmlFor="day-night-slider" className="sr-only">
+                    Day to night lighting time
+                  </label>
+                  <input
+                    id="day-night-slider"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={Math.round(lightingT * 100)}
+                    onChange={(e) => onChangeLightingT(Number(e.target.value) / 100)}
+                    className="h-2 w-full cursor-pointer accent-[#ED1C2E]"
+                  />
                 </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <label htmlFor="day-night-slider" className="sr-only">
-                  Day to night lighting time
-                </label>
-                <input
-                  id="day-night-slider"
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={Math.round(lightingT * 100)}
-                  onChange={(e) => onChangeLightingT(Number(e.target.value) / 100)}
-                  className="h-2 w-full cursor-pointer accent-[#ED1C2E]"
-                />
               </div>
             </div>
-          </div>
+          )}
 
           {/* Fallback Preview Overlay if any room lacks 3D */}
           {activeRoom && (
@@ -1235,8 +1350,8 @@ export function Lumina3DSimulatorSection({
           )}
         </div>
 
-        {/* Bottom Contextual Directory Strip */}
-        {viewLevel === 'apartment' ? (
+        {/* Bottom Contextual Directory Strip (Apartment mode only) */}
+        {viewLevel === 'apartment' && (
           <div className="border-t border-[#231F20]/10 bg-white px-4 py-3 sm:px-6">
             <div className="flex max-w-full items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
               {LUMINA_A1_SIMULATOR_ROOMS.map((room) => {
@@ -1274,16 +1389,6 @@ export function Lumina3DSimulatorSection({
                 );
               })}
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#231F20]/10 bg-white px-5 py-3 text-[13px] font-medium text-[#44403C]">
-            <span>
-              Drag to orbit THE LUMINA tower · Scroll to zoom · Click any floor directly on the
-              3D building
-            </span>
-            <span className="font-semibold text-[#176D68]">
-              Floors 04–12 unlock THE LUMINA — A(1) 3D Apartment Cutaway
-            </span>
           </div>
         )}
       </div>

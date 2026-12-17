@@ -1,0 +1,481 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -140 1680 1639" width="100%" height="100%" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+
+  <defs>
+    <!-- Drafting grid pattern -->
+    <pattern id="grid-minor" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#1E293B" stroke-width="0.75" stroke-opacity="0.5"/>
+    </pattern>
+    <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid-minor)" />
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#334155" stroke-width="1.2" stroke-opacity="0.6"/>
+    </pattern>
+
+    <!-- Wall hatch pattern for structural walls -->
+    <pattern id="wall-hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#475569" stroke-width="1.5" />
+    </pattern>
+
+    <!-- Drop shadow for title block -->
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- Deep Slate Blueprint Background -->
+  <rect x="-120" y="-140" width="1680" height="1639" fill="#090E17"/>
+
+  <rect x="-120" y="-140" width="1680" height="1639" fill="url(#grid-major)"/>
+
+  <!-- Outer Apartment Envelope -->
+  <polygon points="100,0 1232,0 1232,472 1329,472 1329,640 1420,640 1420,986 900,986 900,1032 828,1032 828,1052 486,1052 280,1052 280,1279 100,1279 100,698 100,356 20,250 20,50 100,50" fill="none" stroke="#38BDF8" stroke-width="1" stroke-dasharray="8 4" stroke-opacity="0.35"/>
+
+  <!-- 15 Individual Room Spaces -->
+  <g id="rooms-layer">
+    <g id="room-01-living" class="room-group">
+      <polygon points="492,692 822,692 822,1032 492,1032" fill="rgba(245, 158, 11, 0.08)" stroke="#F59E0B" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(657, 848)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#F59E0B" fill-opacity="0.25" stroke="#F59E0B" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="700">01</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="600" letter-spacing="0.4">LIVING ROOM</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="657" y="884" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="500">330 × 340 cm</text>
+      <text x="657" y="900" text-anchor="middle" fill="#64748B" font-size="11" font-weight="400">11.22 sq.m (120.8 sq.ft)</text>
+    </g>
+    <g id="room-02-dining" class="room-group">
+      <polygon points="282,362 837,362 837,692 282,692" fill="rgba(217, 119, 6, 0.08)" stroke="#D97706" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(559, 513)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#D97706" fill-opacity="0.25" stroke="#D97706" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#FCD34D" font-size="10" font-weight="700">02</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="600" letter-spacing="0.4">DINING ROOM</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="559" y="549" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="500">555 × 330 cm</text>
+      <text x="559" y="565" text-anchor="middle" fill="#64748B" font-size="11" font-weight="400">18.32 sq.m (197.1 sq.ft)</text>
+    </g>
+    <g id="room-03-bedroom-1" class="room-group">
+      <polygon points="120,20 560,20 560,350 120,350" fill="rgba(59, 130, 246, 0.08)" stroke="#3B82F6" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(340, 171)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#3B82F6" fill-opacity="0.25" stroke="#3B82F6" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#93C5FD" font-size="10" font-weight="700">03</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="600" letter-spacing="0.4">BEDROOM 1</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="340" y="207" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="500">440 × 330 cm</text>
+      <text x="340" y="223" text-anchor="middle" fill="#64748B" font-size="11" font-weight="400">14.52 sq.m (156.3 sq.ft)</text>
+    </g>
+    <g id="room-04-bedroom-2" class="room-group">
+      <polygon points="900,646 1320,646 1320,976 900,976" fill="rgba(59, 130, 246, 0.08)" stroke="#3B82F6" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(1110, 797)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#3B82F6" fill-opacity="0.25" stroke="#3B82F6" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#93C5FD" font-size="10" font-weight="700">04</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="600" letter-spacing="0.4">BEDROOM 2</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="1110" y="833" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="500">420 × 330 cm</text>
+      <text x="1110" y="849" text-anchor="middle" fill="#64748B" font-size="11" font-weight="400">13.86 sq.m (149.2 sq.ft)</text>
+    </g>
+    <g id="room-05-bedroom-3" class="room-group">
+      <polygon points="120,704 480,704 480,1034 120,1034" fill="rgba(59, 130, 246, 0.08)" stroke="#3B82F6" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(300, 855)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#3B82F6" fill-opacity="0.25" stroke="#3B82F6" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#93C5FD" font-size="10" font-weight="700">05</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="600" letter-spacing="0.4">BEDROOM 3</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="300" y="891" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="500">360 × 330 cm</text>
+      <text x="300" y="907" text-anchor="middle" fill="#64748B" font-size="11" font-weight="400">11.88 sq.m (127.9 sq.ft)</text>
+    </g>
+    <g id="room-06-kitchen" class="room-group">
+      <polygon points="912,182 1212,182 1212,472 912,472" fill="rgba(16, 185, 129, 0.08)" stroke="#10B981" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(1062, 313)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#10B981" fill-opacity="0.25" stroke="#10B981" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#6EE7B7" font-size="10" font-weight="700">06</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="600" letter-spacing="0.4">KITCHEN</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="1062" y="349" text-anchor="middle" fill="#94A3B8" font-size="13" font-weight="500">300 × 290 cm</text>
+      <text x="1062" y="365" text-anchor="middle" fill="#64748B" font-size="11" font-weight="400">8.70 sq.m (93.6 sq.ft)</text>
+    </g>
+    <g id="room-07-working-area" class="room-group">
+      <polygon points="912,20 1212,20 1212,170 912,170" fill="rgba(20, 184, 166, 0.08)" stroke="#14B8A6" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(1062, 89)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#14B8A6" fill-opacity="0.25" stroke="#14B8A6" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#5EEAD4" font-size="10" font-weight="700">07</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="600" letter-spacing="0.4">WORKING AREA</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="1062" y="113" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="500">300 × 150 cm</text>
+      <text x="1062" y="127" text-anchor="middle" fill="#64748B" font-size="10" font-weight="400">4.50 sq.m (48.4 sq.ft)</text>
+    </g>
+    <g id="room-08-toilet-1" class="room-group">
+      <polygon points="572,20 822,20 822,170 572,170" fill="rgba(99, 102, 241, 0.08)" stroke="#6366F1" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(697, 89)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#6366F1" fill-opacity="0.25" stroke="#6366F1" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#A5B4FC" font-size="10" font-weight="700">08</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="600" letter-spacing="0.4">TOILET 1</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="697" y="113" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="500">250 × 150 cm</text>
+      <text x="697" y="127" text-anchor="middle" fill="#64748B" font-size="10" font-weight="400">3.75 sq.m (40.4 sq.ft)</text>
+    </g>
+    <g id="room-09-toilet-2" class="room-group">
+      <polygon points="1069,484 1309,484 1309,634 1069,634" fill="rgba(99, 102, 241, 0.08)" stroke="#6366F1" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(1189, 553)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#6366F1" fill-opacity="0.25" stroke="#6366F1" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#A5B4FC" font-size="10" font-weight="700">09</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="600" letter-spacing="0.4">TOILET 2</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="1189" y="577" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="500">240 × 150 cm</text>
+      <text x="1189" y="591" text-anchor="middle" fill="#64748B" font-size="10" font-weight="400">3.60 sq.m (38.8 sq.ft)</text>
+    </g>
+    <g id="room-10-toilet-3" class="room-group">
+      <polygon points="120,1054 270,1054 270,1259 120,1259" fill="rgba(99, 102, 241, 0.08)" stroke="#6366F1" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(195, 1150)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#6366F1" fill-opacity="0.25" stroke="#6366F1" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#A5B4FC" font-size="10" font-weight="700">10</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="600" letter-spacing="0.4">TOILET 3</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="195" y="1174" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="500">150 × 205 cm</text>
+      <text x="195" y="1188" text-anchor="middle" fill="#64748B" font-size="10" font-weight="400">3.08 sq.m (33.1 sq.ft)</text>
+    </g>
+    <g id="room-11-dressing-1" class="room-group">
+      <polygon points="572,182 762,182 762,297 572,297" fill="rgba(168, 85, 247, 0.08)" stroke="#A855F7" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(667, 233)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#A855F7" fill-opacity="0.25" stroke="#A855F7" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#D8B4FE" font-size="10" font-weight="700">11</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="600" letter-spacing="0.4">DRESSING ROOM 1</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="667" y="257" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="500">190 × 115 cm</text>
+      <text x="667" y="271" text-anchor="middle" fill="#64748B" font-size="10" font-weight="400">2.19 sq.m (23.5 sq.ft)</text>
+    </g>
+    <g id="room-12-dressing-2" class="room-group">
+      <polygon points="912,484 1057,484 1057,634 912,634" fill="rgba(168, 85, 247, 0.08)" stroke="#A855F7" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(984, 553)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#A855F7" fill-opacity="0.25" stroke="#A855F7" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#D8B4FE" font-size="10" font-weight="700">12</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="600" letter-spacing="0.4">DRESSING ROOM 2</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="984" y="577" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="500">145 × 150 cm</text>
+      <text x="984" y="591" text-anchor="middle" fill="#64748B" font-size="10" font-weight="400">2.17 sq.m (23.4 sq.ft)</text>
+    </g>
+    <g id="room-13-balcony-1" class="room-group">
+      <polygon points="120,362 270,362 270,692 120,692" fill="rgba(34, 197, 94, 0.10)" stroke="#22C55E" stroke-width="1" stroke-opacity="0.8" />
+      <!-- Room Title & Identifier -->
+      <g transform="translate(195, 521)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#22C55E" fill-opacity="0.25" stroke="#22C55E" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#86EFAC" font-size="10" font-weight="700">13</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="600" letter-spacing="0.4">BALCONY 1</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="195" y="545" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="500">150 × 330 cm</text>
+      <text x="195" y="559" text-anchor="middle" fill="#64748B" font-size="10" font-weight="400">4.95 sq.m (53.3 sq.ft)</text>
+    </g>
+    <g id="room-14-balcony-2" class="room-group">
+      <polygon points="1340,665 1420,665 1420,950 1340,950" fill="rgba(34, 197, 94, 0.10)" stroke="#22C55E" stroke-width="1.5" stroke-opacity="0.8" stroke-dasharray="4 3"/>
+      <!-- Room Title & Identifier -->
+      <g transform="translate(1380, 801)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#22C55E" fill-opacity="0.25" stroke="#22C55E" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#86EFAC" font-size="10" font-weight="700">14</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="600" letter-spacing="0.4">BALCONY 2</text>
+      </g>
+      <!-- Provisional badge -->
+      <g transform="translate(1380, 769)">
+        <rect x="-65" y="-12" width="130" height="15" rx="3" fill="#EAB308" fill-opacity="0.2" stroke="#EAB308" stroke-width="0.8"/>
+        <text x="0" y="-1" text-anchor="middle" fill="#FDE047" font-size="8" font-weight="700" letter-spacing="0.3">ARCHITECTURAL VERIFICATION</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="1380" y="825" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="500">80 × 285 cm*</text>
+      <text x="1380" y="839" text-anchor="middle" fill="#64748B" font-size="10" font-weight="400">2.28 sq.m (24.5 sq.ft)</text>
+    </g>
+    <g id="room-15-balcony-3" class="room-group">
+      <polygon points="20,50 100,50 100,250 20,250" fill="rgba(34, 197, 94, 0.10)" stroke="#22C55E" stroke-width="1.5" stroke-opacity="0.8" stroke-dasharray="4 3"/>
+      <!-- Room Title & Identifier -->
+      <g transform="translate(60, 144)">
+        <!-- Number pill -->
+        <rect x="-12" y="-20" width="24" height="16" rx="3" fill="#22C55E" fill-opacity="0.25" stroke="#22C55E" stroke-width="1"/>
+        <text x="0" y="-8" text-anchor="middle" fill="#86EFAC" font-size="10" font-weight="700">15</text>
+        <text x="0" y="2" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="600" letter-spacing="0.4">BALCONY 3</text>
+      </g>
+      <!-- Provisional badge -->
+      <g transform="translate(60, 112)">
+        <rect x="-65" y="-12" width="130" height="15" rx="3" fill="#EAB308" fill-opacity="0.2" stroke="#EAB308" stroke-width="0.8"/>
+        <text x="0" y="-1" text-anchor="middle" fill="#FDE047" font-size="8" font-weight="700" letter-spacing="0.3">ARCHITECTURAL VERIFICATION</text>
+      </g>
+      <!-- Dimension Callout -->
+      <text x="60" y="168" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="500">80 × 200 cm*</text>
+      <text x="60" y="182" text-anchor="middle" fill="#64748B" font-size="10" font-weight="400">1.60 sq.m (17.2 sq.ft)</text>
+    </g>
+  </g>
+
+  <!-- Wall Segments Layer -->
+  <g id="walls-layer">
+    <line id="w-ext-north-bed1" x1="100" y1="10" x2="572" y2="10" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-north-toilet1" x1="572" y1="10" x2="837" y2="10" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-north-warea" x1="897" y1="10" x2="1232" y2="10" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-east-kitchen" x1="1222" y1="10" x2="1222" y2="478" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-east-toilet2" x1="1319" y1="478" x2="1319" y2="640" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-east-bed2" x1="1330" y1="640" x2="1330" y2="986" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-south-bed2" x1="900" y1="986" x2="1330" y2="986" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-south-living" x1="486" y1="1042" x2="828" y2="1042" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-south-bed3" x1="270" y1="1044" x2="486" y2="1044" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-east-toilet3" x1="280" y1="1044" x2="280" y2="1269" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-south-toilet3" x1="110" y1="1269" x2="280" y2="1269" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-west-toilet3" x1="110" y1="1044" x2="110" y2="1269" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-west-bed3" x1="110" y1="698" x2="110" y2="1044" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-west-balcony1" x1="110" y1="356" x2="110" y2="698" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-ext-west-bed1" x1="110" y1="10" x2="110" y2="356" stroke="#0284C7" stroke-width="20" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-bed1-south" x1="120" y1="356" x2="572" y2="356" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-bed1-east" x1="566" y1="20" x2="566" y2="350" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-t1-dress1" x1="572" y1="176" x2="762" y2="176" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-dining-balcony" x1="276" y1="362" x2="276" y2="692" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-kitchen-warea" x1="912" y1="176" x2="1212" y2="176" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-kitchen-west" x1="906" y1="182" x2="906" y2="472" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-kitchen-south" x1="912" y1="478" x2="1309" y2="478" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-dress2-t2" x1="1063" y1="484" x2="1063" y2="634" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-bed2-north" x1="900" y1="640" x2="1320" y2="640" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-dining-bed3" x1="120" y1="698" x2="486" y2="698" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-living-bed3" x1="486" y1="704" x2="486" y2="1034" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+    <line id="w-int-bed3-toilet3" x1="120" y1="1044" x2="270" y2="1044" stroke="#475569" stroke-width="12" stroke-linecap="round" stroke-opacity="0.95"/>
+  </g>
+
+  <!-- Wall Openings & Windows Layer -->
+  <g id="openings-layer">
+    <!-- Window / Vent win-bed1-north -->
+      <rect x="250" y="2" width="150" height="16" fill="#090E17" stroke="none"/>
+      <line x1="250" y1="6" x2="400" y2="6" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="250" y1="14" x2="400" y2="14" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="250" y1="2" x2="250" y2="18" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="400" y1="2" x2="400" y2="18" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Window / Vent vent-toilet1-north -->
+      <rect x="670" y="2" width="60" height="16" fill="#090E17" stroke="none"/>
+      <line x1="670" y1="6" x2="730" y2="6" stroke="#A5B4FC" stroke-width="2.5"/>
+      <line x1="670" y1="14" x2="730" y2="14" stroke="#A5B4FC" stroke-width="2.5"/>
+      <line x1="670" y1="2" x2="670" y2="18" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="730" y1="2" x2="730" y2="18" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Window / Vent win-warea-north -->
+      <rect x="1000" y="2" width="120" height="16" fill="#090E17" stroke="none"/>
+      <line x1="1000" y1="6" x2="1120" y2="6" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="1000" y1="14" x2="1120" y2="14" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="1000" y1="2" x2="1000" y2="18" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="1120" y1="2" x2="1120" y2="18" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Window / Vent win-kitchen-east -->
+      <rect x="1214" y="260" width="16" height="120" fill="#090E17" stroke="none"/>
+      <line x1="1218" y1="260" x2="1218" y2="380" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="1226" y1="260" x2="1226" y2="380" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="1214" y1="260" x2="1230" y2="260" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="1214" y1="380" x2="1230" y2="380" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Window / Vent vent-toilet2-east -->
+      <rect x="1311" y="530" width="16" height="60" fill="#090E17" stroke="none"/>
+      <line x1="1315" y1="530" x2="1315" y2="590" stroke="#A5B4FC" stroke-width="2.5"/>
+      <line x1="1323" y1="530" x2="1323" y2="590" stroke="#A5B4FC" stroke-width="2.5"/>
+      <line x1="1311" y1="530" x2="1327" y2="530" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="1311" y1="590" x2="1327" y2="590" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Window / Vent win-bed2-east -->
+      <rect x="1322" y="720" width="16" height="180" fill="#090E17" stroke="none"/>
+      <line x1="1326" y1="720" x2="1326" y2="900" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="1334" y1="720" x2="1334" y2="900" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="1322" y1="720" x2="1338" y2="720" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="1322" y1="900" x2="1338" y2="900" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Window / Vent win-bed2-south -->
+      <rect x="1040" y="978" width="150" height="16" fill="#090E17" stroke="none"/>
+      <line x1="1040" y1="982" x2="1190" y2="982" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="1040" y1="990" x2="1190" y2="990" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="1040" y1="978" x2="1040" y2="994" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="1190" y1="978" x2="1190" y2="994" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Door door-main-entrance -->
+      <rect x="710" y="1034" width="100" height="16" fill="#090E17" stroke="none"/>
+      <!-- Door Leaf -->
+      <line x1="710" y1="1042" x2="710" y2="942" stroke="#E2E8F0" stroke-width="2.5"/>
+      <!-- Swing Arc -->
+      <path d="M 810 1042 A 100 100 0 0 1 710 942" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- Window / Vent vent-toilet3-south -->
+      <rect x="165" y="1261" width="60" height="16" fill="#090E17" stroke="none"/>
+      <line x1="165" y1="1265" x2="225" y2="1265" stroke="#A5B4FC" stroke-width="2.5"/>
+      <line x1="165" y1="1273" x2="225" y2="1273" stroke="#A5B4FC" stroke-width="2.5"/>
+      <line x1="165" y1="1261" x2="165" y2="1277" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="225" y1="1261" x2="225" y2="1277" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Window / Vent win-bed3-west -->
+      <rect x="102" y="780" width="16" height="150" fill="#090E17" stroke="none"/>
+      <line x1="106" y1="780" x2="106" y2="930" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="114" y1="780" x2="114" y2="930" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="102" y1="780" x2="118" y2="780" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="102" y1="930" x2="118" y2="930" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Window / Vent railing-balcony1-west -->
+      <rect x="102" y="380" width="16" height="290" fill="#090E17" stroke="none"/>
+      <line x1="106" y1="380" x2="106" y2="670" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="114" y1="380" x2="114" y2="670" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="102" y1="380" x2="118" y2="380" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="102" y1="670" x2="118" y2="670" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Window / Vent win-bed1-west -->
+      <rect x="102" y="90" width="16" height="180" fill="#090E17" stroke="none"/>
+      <line x1="106" y1="90" x2="106" y2="270" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="114" y1="90" x2="114" y2="270" stroke="#38BDF8" stroke-width="2.5"/>
+      <line x1="102" y1="90" x2="118" y2="90" stroke="#E2E8F0" stroke-width="2"/>
+      <line x1="102" y1="270" x2="118" y2="270" stroke="#E2E8F0" stroke-width="2"/>
+    <!-- Door door-bed1-entry -->
+      <rect x="450" y="348" width="90" height="16" fill="#090E17" stroke="none"/>
+      <!-- Door Leaf -->
+      <line x1="450" y1="356" x2="450" y2="266" stroke="#E2E8F0" stroke-width="2.5"/>
+      <!-- Swing Arc -->
+      <path d="M 540 356 A 90 90 0 0 1 450 266" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- Door door-bed1-dress1 -->
+      <rect x="558" y="200" width="16" height="80" fill="#090E17" stroke="none"/>
+      <!-- Door Leaf -->
+      <line x1="566" y1="200" x2="646" y2="200" stroke="#E2E8F0" stroke-width="2.5"/>
+      <!-- Swing Arc -->
+      <path d="M 566 280 A 80 80 0 0 1 646 200" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- Door door-dress1-toilet1 -->
+      <rect x="620" y="168" width="75" height="16" fill="#090E17" stroke="none"/>
+      <!-- Door Leaf -->
+      <line x1="620" y1="176" x2="620" y2="101" stroke="#E2E8F0" stroke-width="2.5"/>
+      <!-- Swing Arc -->
+      <path d="M 695 176 A 75 75 0 0 1 620 101" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- Sliding Door door-dining-balcony1 -->
+      <rect x="269" y="407" width="14" height="240" fill="#090E17" stroke="none"/>
+      <line x1="273" y1="407" x2="273" y2="537" stroke="#38BDF8" stroke-width="3"/>
+      <line x1="279" y1="517" x2="279" y2="647" stroke="#38BDF8" stroke-width="3"/>
+    <!-- Archway arch-kitchen-warea -->
+      <rect x="960" y="170" width="140" height="12" fill="#090E17" stroke="none"/>
+      <line x1="960" y1="176" x2="1100" y2="176" stroke="#64748B" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <!-- Archway arch-kitchen-dining -->
+      <rect x="900" y="240" width="12" height="120" fill="#090E17" stroke="none"/>
+      <line x1="906" y1="240" x2="906" y2="360" stroke="#64748B" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <!-- Door door-dress2-toilet2 -->
+      <rect x="1055" y="520" width="16" height="75" fill="#090E17" stroke="none"/>
+      <!-- Door Leaf -->
+      <line x1="1063" y1="520" x2="1138" y2="520" stroke="#E2E8F0" stroke-width="2.5"/>
+      <!-- Swing Arc -->
+      <path d="M 1063 595 A 75 75 0 0 1 1138 520" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- Door door-bed2-entry -->
+      <rect x="915" y="632" width="90" height="16" fill="#090E17" stroke="none"/>
+      <!-- Door Leaf -->
+      <line x1="915" y1="640" x2="915" y2="550" stroke="#E2E8F0" stroke-width="2.5"/>
+      <!-- Swing Arc -->
+      <path d="M 1005 640 A 90 90 0 0 1 915 550" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- Door door-bed2-dress2 -->
+      <rect x="1020" y="632" width="80" height="16" fill="#090E17" stroke="none"/>
+      <!-- Door Leaf -->
+      <line x1="1020" y1="640" x2="1020" y2="560" stroke="#E2E8F0" stroke-width="2.5"/>
+      <!-- Swing Arc -->
+      <path d="M 1100 640 A 80 80 0 0 1 1020 560" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- Door door-bed3-entry -->
+      <rect x="478" y="720" width="16" height="90" fill="#090E17" stroke="none"/>
+      <!-- Door Leaf -->
+      <line x1="486" y1="720" x2="396" y2="720" stroke="#E2E8F0" stroke-width="2.5"/>
+      <!-- Swing Arc -->
+      <path d="M 486 810 A 90 90 0 0 0 396 720" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+    <!-- Door door-bed3-toilet3 -->
+      <rect x="145" y="1036" width="75" height="16" fill="#090E17" stroke="none"/>
+      <!-- Door Leaf -->
+      <line x1="145" y1="1044" x2="145" y2="969" stroke="#E2E8F0" stroke-width="2.5"/>
+      <!-- Swing Arc -->
+      <path d="M 220 1044 A 75 75 0 0 1 145 969" fill="none" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+  </g>
+
+  <!-- North Arrow Compass -->
+  <g id="compass" transform="translate(1460, -50)">
+    <circle cx="0" cy="0" r="32" fill="#0B132B" stroke="#38BDF8" stroke-width="1.5" stroke-opacity="0.6"/>
+    <!-- North Arrow Needle -->
+    <polygon points="0,-26 7,-4 0,0" fill="#EF4444"/>
+    <polygon points="0,-26 -7,-4 0,0" fill="#DC2626"/>
+    <!-- South Arrow Needle -->
+    <polygon points="0,26 7,4 0,0" fill="#94A3B8"/>
+    <polygon points="0,26 -7,4 0,0" fill="#64748B"/>
+    <!-- Cardinal Labels -->
+    <text x="0" y="-30" text-anchor="middle" fill="#EF4444" font-size="12" font-weight="800">N</text>
+    <text x="0" y="38" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="600">S</text>
+    <text x="36" y="4" text-anchor="start" fill="#94A3B8" font-size="10" font-weight="600">E</text>
+    <text x="-36" y="4" text-anchor="end" fill="#94A3B8" font-size="10" font-weight="600">W</text>
+  </g>
+
+
+  <!-- Metric Scale Bar (1:50) -->
+  <g id="scale-bar" transform="translate(-60, -50)">
+    <text x="0" y="-12" fill="#94A3B8" font-size="11" font-weight="600" letter-spacing="0.5">METRIC SCALE (1 unit = 1 cm)</text>
+    <!-- 0 to 5 metres (0 to 500 cm) -->
+    <rect x="0" y="0" width="500" height="6" fill="#1E293B" stroke="#38BDF8" stroke-width="1"/>
+    <rect x="0" y="0" width="100" height="6" fill="#38BDF8"/>
+    <rect x="200" y="0" width="100" height="6" fill="#38BDF8"/>
+    <rect x="400" y="0" width="100" height="6" fill="#38BDF8"/>
+    <!-- Ticks -->
+    <line x1="0" y1="0" x2="0" y2="12" stroke="#38BDF8" stroke-width="1"/>
+    <line x1="100" y1="0" x2="100" y2="12" stroke="#38BDF8" stroke-width="1"/>
+    <line x1="200" y1="0" x2="200" y2="12" stroke="#38BDF8" stroke-width="1"/>
+    <line x1="300" y1="0" x2="300" y2="12" stroke="#38BDF8" stroke-width="1"/>
+    <line x1="400" y1="0" x2="400" y2="12" stroke="#38BDF8" stroke-width="1"/>
+    <line x1="500" y1="0" x2="500" y2="12" stroke="#38BDF8" stroke-width="1"/>
+    <!-- Tick labels -->
+    <text x="0" y="24" text-anchor="middle" fill="#94A3B8" font-size="10">0</text>
+    <text x="100" y="24" text-anchor="middle" fill="#94A3B8" font-size="10">1m</text>
+    <text x="200" y="24" text-anchor="middle" fill="#94A3B8" font-size="10">2m</text>
+    <text x="300" y="24" text-anchor="middle" fill="#94A3B8" font-size="10">3m</text>
+    <text x="400" y="24" text-anchor="middle" fill="#94A3B8" font-size="10">4m</text>
+    <text x="500" y="24" text-anchor="middle" fill="#94A3B8" font-size="10">5m</text>
+  </g>
+
+
+  <!-- Architectural Title Block -->
+  <g id="title-block" transform="translate(-70, 1319)" filter="url(#shadow)">
+    <rect x="0" y="0" width="1580" height="150" rx="8" fill="#0B132B" stroke="#1E3A8A" stroke-width="1.5"/>
+    <rect x="0" y="0" width="1580" height="4" fill="#38BDF8"/>
+
+    <!-- Left: Project & Unit Brand -->
+    <text x="28" y="36" fill="#38BDF8" font-size="11" font-weight="700" letter-spacing="1.5">PNR HOMES PVT. LTD. · ARCHITECTURAL REPOSITORY</text>
+    <text x="28" y="64" fill="#F8FAFC" font-size="22" font-weight="700" letter-spacing="0.5">THE LUMINA — TYPE A(1) 3-BHK APARTMENT</text>
+    <text x="28" y="88" fill="#94A3B8" font-size="13" font-weight="400">Verified Architectural 2D Coordinate Data · Typical Floors 04 to 12 · 15 Documented Spaces</text>
+
+    <!-- Divider Line -->
+    <line x1="1120" y1="18" x2="1120" y2="132" stroke="#1E293B" stroke-width="1.5"/>
+
+    <!-- Right: Certified RERA Schedule of Areas -->
+    <text x="1145" y="36" fill="#38BDF8" font-size="11" font-weight="700" letter-spacing="1">CERTIFIED RERA STATS (CAD DRAWING):</text>
+
+    <text x="1145" y="60" fill="#E2E8F0" font-size="13" font-weight="500">RERA Carpet Area:</text>
+    <text x="1305" y="60" fill="#38BDF8" font-size="13" font-weight="700">1,141 sq. ft.</text>
+    <text x="1390" y="60" fill="#64748B" font-size="11">(106.00 sq.m)</text>
+
+    <text x="1145" y="82" fill="#E2E8F0" font-size="13" font-weight="500">Exclusive Balcony Area:</text>
+    <text x="1305" y="82" fill="#38BDF8" font-size="13" font-weight="700">53 sq. ft.</text>
+    <text x="1390" y="82" fill="#64748B" font-size="11">(4.92 sq.m · Balcony 1)</text>
+
+    <text x="1145" y="104" fill="#E2E8F0" font-size="13" font-weight="500">Plinth Area:</text>
+    <text x="1305" y="104" fill="#E2E8F0" font-size="13" font-weight="700">1,287 sq. ft.</text>
+    <text x="1390" y="104" fill="#64748B" font-size="11">(119.57 sq.m)</text>
+
+    <text x="1145" y="126" fill="#E2E8F0" font-size="13" font-weight="500">Super Built-Up Area:</text>
+    <text x="1305" y="126" fill="#FCD34D" font-size="13" font-weight="700">1,610 sq. ft.</text>
+    <text x="1390" y="126" fill="#64748B" font-size="11">(149.57 sq.m)</text>
+  </g>
+
+</svg>
