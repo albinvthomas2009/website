@@ -9,8 +9,11 @@ import type {
 
 export type ValidationSeverity = 'error' | 'warning' | 'info';
 
+export type ValidationScope = 'internal-geometry';
+
 export interface ValidationCheckResult {
   id: string;
+  scope: ValidationScope;
   category:
     | 'polygons'
     | 'boundary'
@@ -29,13 +32,26 @@ export interface ValidationCheckResult {
   affectedIds?: string[];
 }
 
+export interface DrawingComparisonCheckItem {
+  id: string;
+  scope: 'drawing-comparison';
+  title: string;
+  status: 'requires-visual-inspection';
+  requiresVisualInspection: true;
+  description: string;
+  inspectionGuidance: string;
+}
+
 export interface FloorPlanValidationReport {
   timestamp: string;
   passedCount: number;
   errorCount: number;
   warningCount: number;
   isValid: boolean;
+  /** Category A: Automated checks derived purely from internal coordinate data. */
   checks: ValidationCheckResult[];
+  /** Category B: Checks requiring visual comparison against the CAD drawing (never auto-passed). */
+  drawingComparisonChecks: DrawingComparisonCheckItem[];
 }
 
 function polygonSignedArea(pts: Point2D[]): number {
@@ -115,6 +131,7 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
   const duplicates = [...seenIds.entries()].filter(([, kinds]) => kinds.length > 1);
   checks.push({
     id: 'chk-duplicate-ids',
+    scope: 'internal-geometry',
     category: 'ids',
     title: 'Unique Identifiers Across Rooms, Walls & Openings',
     severity: 'error',
@@ -150,6 +167,7 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
   }
   checks.push({
     id: 'chk-room-polygons',
+    scope: 'internal-geometry',
     category: 'polygons',
     title: 'Valid Room Polygons & Bounding Box Alignment',
     severity: 'error',
@@ -178,18 +196,19 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
   }
   checks.push({
     id: 'chk-boundary-containment',
+    scope: 'internal-geometry',
     category: 'boundary',
-    title: 'Confirmed Spaces Contained Within Apartment Envelope',
+    title: 'Confirmed Spaces Contained Within Scaled Envelope Polygon',
     severity: 'error',
     passed: outsideBoundary.length === 0,
     details:
       outsideBoundary.length === 0
-        ? `All 13 confirmed spaces sit cleanly inside the apartment footprint polygon. Exterior projections (${exteriorProjections.join(', ')}) sit immediately outside exterior walls.`
+        ? `All 13 interior/balcony polygons sit inside the declared boundary polygon. Provisional exterior projections (${exteriorProjections.join(', ')}) sit outside exterior walls.`
         : `Confirmed spaces outside boundary polygon: ${outsideBoundary.join(', ')}`,
     affectedIds: outsideBoundary.length > 0 ? outsideBoundary : exteriorProjections,
   });
 
-  // 4. Unexpected room overlaps
+  // 4. Axis-aligned bounding-box overlaps (Rect2D bounds, not exact polygon intersection)
   const overlaps: string[] = [];
   for (let i = 0; i < data.rooms.length; i++) {
     for (let j = i + 1; j < data.rooms.length; j++) {
@@ -203,14 +222,15 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
   }
   checks.push({
     id: 'chk-room-overlaps',
+    scope: 'internal-geometry',
     category: 'overlaps',
-    title: 'Zero Unexpected Room Overlaps',
+    title: 'Zero Axis-Aligned Bounding-Box Overlaps (Rect2D)',
     severity: 'error',
     passed: overlaps.length === 0,
     details:
       overlaps.length === 0
-        ? `Pairwise geometry check across all ${data.rooms.length} spaces found 0 overlaps.`
-        : `Overlapping spaces detected: ${overlaps.join('; ')}`,
+        ? `Pairwise axis-aligned bounding-box (Rect2D) check across all ${data.rooms.length} spaces found 0 overlaps (bounds check only; not exact arbitrary polygon intersection).`
+        : `Overlapping bounding boxes detected: ${overlaps.join('; ')}`,
     affectedIds: overlaps,
   });
 
@@ -242,6 +262,7 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
   }
   checks.push({
     id: 'chk-wall-alignment',
+    scope: 'internal-geometry',
     category: 'walls',
     title: 'Wall Endpoints Meet Cleanly at Corners & T-Junctions',
     severity: 'error',
@@ -280,6 +301,7 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
 
   checks.push({
     id: 'chk-openings-on-walls',
+    scope: 'internal-geometry',
     category: 'openings',
     title: 'All Doors, Windows & Ventilators Lie on Referenced Walls',
     severity: 'error',
@@ -293,6 +315,7 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
 
   checks.push({
     id: 'chk-opening-widths',
+    scope: 'internal-geometry',
     category: 'openings',
     title: 'Opening Coordinate Span Matches Declared Provisional Width',
     severity: 'error',
@@ -328,13 +351,14 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
 
   checks.push({
     id: 'chk-room-dimensions',
+    scope: 'internal-geometry',
     category: 'dimensions',
-    title: 'Room Bounding Boxes Match Printed CAD Dimensions',
+    title: 'Room Bounding Boxes Match Declared Width & Length',
     severity: 'error',
     passed: dimErrors.length === 0,
     details:
       dimErrors.length === 0
-        ? `All 15 spaces have exact coordinate width/length alignment with their declared dimensions.`
+        ? `All 15 spaces have exact internal coordinate width/length alignment with their declared numeric dimensions.`
         : `Dimension mismatches: ${dimErrors.join('; ')}`,
     affectedIds: dimErrors,
   });
@@ -351,13 +375,14 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
 
   checks.push({
     id: 'chk-unit-conversions',
+    scope: 'internal-geometry',
     category: 'units',
     title: 'Metric-to-Imperial Conversions & Exclusive Balcony Exclusion',
     severity: 'error',
     passed: unitErrors.length === 0,
     details:
       unitErrors.length === 0
-        ? `Metric/Imperial areas are exact across all 15 spaces. Balcony 1 (${balcony1?.dimensions.areaSqFt} sq.ft) matches the certified 53 sq.ft Exclusive Balcony; Balcony 2 & 3 are excluded.`
+        ? `Metric/Imperial areas convert consistently across all 15 spaces. Balcony 1 (${balcony1?.dimensions.areaSqFt} sq.ft) aligns with 53 sq.ft Exclusive Balcony; Balcony 2 & 3 are excluded.`
         : `Unit/Area errors: ${unitErrors.join('; ')}`,
     affectedIds: unitErrors,
   });
@@ -403,13 +428,14 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
 
   checks.push({
     id: 'chk-room-positioning',
+    scope: 'internal-geometry',
     category: 'positioning',
-    title: 'Relative Spatial Topology Matches Original CAD Drawing',
+    title: 'Basic Relative Room Positioning (Internal Coordinate Graph)',
     severity: 'error',
     passed: posFailures.length === 0,
     details:
       posFailures.length === 0
-        ? 'All 15 rooms satisfy spatial adjacency and quadrant relationships observed on type_a_floors_4_to_12.pdf.'
+        ? 'All 15 rooms satisfy internal coordinate-graph quadrant & adjacency constraints. Actual positioning against the CAD drawing still requires visual inspection (Category B).'
         : `Positioning mismatches: ${posFailures.join('; ')}`,
     affectedIds: posFailures,
   });
@@ -440,16 +466,65 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
 
   checks.push({
     id: 'chk-classification-honesty',
+    scope: 'internal-geometry',
     category: 'classification',
-    title: 'Honest Separation of Printed Dimensions vs Provisional Assumptions',
+    title: 'Classification Metadata Marks Unprinted Values Provisional',
     severity: 'error',
     passed: classificationIssues.length === 0,
     details:
       classificationIssues.length === 0
-        ? 'All unprinted values (ceiling height 280 cm, wall thicknesses, opening dimensions, global envelope, and Balcony 2 & 3 projections) are strictly marked provisional.'
+        ? 'Schema metadata flags confirm ceiling height (280 cm), wall thicknesses, opening dimensions, global coordinates, and Balcony 2 & 3 projections are explicitly typed as provisional.'
         : `Classification errors: ${classificationIssues.join('; ')}`,
     affectedIds: classificationIssues,
   });
+
+  // Category B: Architectural Drawing Comparison (requires visual inspection; never auto-passed)
+  const drawingComparisonChecks: DrawingComparisonCheckItem[] = [
+    {
+      id: 'cmp-room-positioning',
+      scope: 'drawing-comparison',
+      title: 'Actual Room Positioning Against the CAD Image',
+      status: 'requires-visual-inspection',
+      requiresVisualInspection: true,
+      description:
+        'Verify visually that all 15 vector room centroids and zone boundaries sit in the exact rooms shown on type_a_floors_4_to_12.png.',
+      inspectionGuidance:
+        'Use Side-by-Side or Overlay Comparison to verify Bed 1, Dining, Living, Kitchen, W/Area, Bed 2, Bed 3, and all Dressing/Toilet placements directly over the CAD drawing.',
+    },
+    {
+      id: 'cmp-room-proportions',
+      scope: 'drawing-comparison',
+      title: 'Relative Room Proportions vs CAD Drawing',
+      status: 'requires-visual-inspection',
+      requiresVisualInspection: true,
+      description:
+        'Verify that scaled room widths, lengths, and spine wall alignment preserve the CAD plan proportions without aspect distortion.',
+      inspectionGuidance:
+        'Toggle Overlay Comparison and adjust opacity/scale to inspect proportional fit across top-to-bottom and left-to-right CAD spans.',
+    },
+    {
+      id: 'cmp-wall-opening-alignment',
+      scope: 'drawing-comparison',
+      title: 'Wall & Opening Alignment Against CAD Linework',
+      status: 'requires-visual-inspection',
+      requiresVisualInspection: true,
+      description:
+        'Verify visually that structural walls, partition lines, door positions, swing arcs, windows, and ventilators match CAD symbols.',
+      inspectionGuidance:
+        'Zoom into the Overlay Comparison around main entry, Kitchen, Bed 2 spine wall door, Bed 3 north door, and Toilet 2/3 ventilators.',
+    },
+    {
+      id: 'cmp-exterior-projections',
+      scope: 'drawing-comparison',
+      title: 'Exterior Projection Classification (Balcony 1 vs Balcony 2 & 3)',
+      status: 'requires-visual-inspection',
+      requiresVisualInspection: true,
+      description:
+        'Confirm visually against the CAD image that Balcony 1 (150 × 330 cm) is a dimensioned balcony while Balcony 2 & 3 are unlabelled dashed facade projections.',
+      inspectionGuidance:
+        'Inspect the Plan-West exterior of Bed 1 (Balcony 3) and Plan-East exterior of Bed 2 (Balcony 2) on the raw CAD render.',
+    },
+  ];
 
   const errorCount = checks.filter((c) => !c.passed && c.severity === 'error').length;
   const warningCount = checks.filter((c) => !c.passed && c.severity === 'warning').length;
@@ -462,5 +537,6 @@ export function validateFloorPlan(data: TypeA1FloorPlanData): FloorPlanValidatio
     warningCount,
     isValid: errorCount === 0,
     checks,
+    drawingComparisonChecks,
   };
 }

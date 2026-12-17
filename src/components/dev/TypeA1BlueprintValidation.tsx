@@ -19,6 +19,7 @@ import { validateFloorPlan } from '../../three/lumina-models/floorPlans/validate
 
 type ComparisonMode = 'side-by-side' | 'overlay';
 type AuditFilter = 'all' | 'verified' | 'provisional';
+type ManualInspectionStatus = 'requires-visual-inspection' | 'visually-verified' | 'discrepancy-noted';
 
 interface PanZoomState {
   scale: number;
@@ -211,6 +212,12 @@ function InteractiveViewport({
   );
 }
 
+const DEFAULT_OVERLAY_VIEW: PanZoomState = { scale: 1.32, x: -12, y: 18 };
+const DEFAULT_OVERLAY_OPACITY = 0.8;
+const DEFAULT_OVERLAY_OFFSET_X = 7;
+const DEFAULT_OVERLAY_OFFSET_Y = -28;
+const DEFAULT_OVERLAY_SCALE_MATCH = 0.695;
+
 export function TypeA1BlueprintValidation() {
   const [mode, setMode] = useState<ComparisonMode>('side-by-side');
   const [showGrid, setShowGrid] = useState(true);
@@ -222,12 +229,13 @@ export function TypeA1BlueprintValidation() {
   const [cadView, setCadView] = useState<PanZoomState>(DEFAULT_CAD_VIEW);
   const [svgView, setSvgView] = useState<PanZoomState>(DEFAULT_SVG_VIEW);
 
-  // Overlay alignment parameters (calibrated mathematically against 2105x1488 CAD image)
-  const [overlayView, setOverlayView] = useState<PanZoomState>({ scale: 1.32, x: -12, y: 18 });
-  const [overlayOpacity, setOverlayOpacity] = useState<number>(0.8);
-  const [overlayOffsetX, setOverlayOffsetX] = useState<number>(7);
-  const [overlayOffsetY, setOverlayOffsetY] = useState<number>(-28);
-  const [overlayScaleMatch, setOverlayScaleMatch] = useState<number>(0.695);
+  // Overlay comparison transform parameters (starting estimates accounting for CAD margins; requires visual inspection)
+  const [overlayView, setOverlayView] = useState<PanZoomState>(DEFAULT_OVERLAY_VIEW);
+  const [overlayOpacity, setOverlayOpacity] = useState<number>(DEFAULT_OVERLAY_OPACITY);
+  const [overlayOffsetX, setOverlayOffsetX] = useState<number>(DEFAULT_OVERLAY_OFFSET_X);
+  const [overlayOffsetY, setOverlayOffsetY] = useState<number>(DEFAULT_OVERLAY_OFFSET_Y);
+  const [overlayScaleMatch, setOverlayScaleMatch] = useState<number>(DEFAULT_OVERLAY_SCALE_MATCH);
+  const [manualInspection, setManualInspection] = useState<Record<string, ManualInspectionStatus>>({});
 
   const blueprintSvg = useMemo(
     () =>
@@ -256,6 +264,27 @@ export function TypeA1BlueprintValidation() {
   );
 
   const validationReport = useMemo(() => validateFloorPlan(TYPE_A1_PLAN), []);
+
+  const drawingVisualVerifiedCount = useMemo(
+    () =>
+      validationReport.drawingComparisonChecks.filter(
+        (chk) => manualInspection[chk.id] === 'visually-verified'
+      ).length,
+    [validationReport.drawingComparisonChecks, manualInspection]
+  );
+
+  function resetBothSideBySideViews() {
+    setCadView(DEFAULT_CAD_VIEW);
+    setSvgView(DEFAULT_SVG_VIEW);
+  }
+
+  function resetOverlayAlignment() {
+    setOverlayView(DEFAULT_OVERLAY_VIEW);
+    setOverlayOpacity(DEFAULT_OVERLAY_OPACITY);
+    setOverlayOffsetX(DEFAULT_OVERLAY_OFFSET_X);
+    setOverlayOffsetY(DEFAULT_OVERLAY_OFFSET_Y);
+    setOverlayScaleMatch(DEFAULT_OVERLAY_SCALE_MATCH);
+  }
 
   const filteredChecklist = useMemo(() => {
     if (auditFilter === 'all') return TYPE_A1_PLAN.verificationChecklist;
@@ -321,6 +350,17 @@ export function TypeA1BlueprintValidation() {
               </button>
             </div>
 
+            {mode === 'side-by-side' && (
+              <button
+                type="button"
+                onClick={resetBothSideBySideViews}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset Both Views
+              </button>
+            )}
+
             <a
               href={TYPE_A1_PLAN.metadata.architecturalDrawingPdf}
               target="_blank"
@@ -382,7 +422,7 @@ export function TypeA1BlueprintValidation() {
               </label>
             </div>
 
-            <div className="flex items-center gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="inline-flex items-center gap-1 text-amber-800">
                 <Compass className="h-3.5 w-3.5" />
                 PDF Compass Note: Drawing Top = True East (90° rotated from Plan-North)
@@ -399,7 +439,17 @@ export function TypeA1BlueprintValidation() {
                 ) : (
                   <AlertTriangle className="h-3.5 w-3.5" />
                 )}
-                Geometry Checks: {validationReport.passedCount}/{validationReport.checks.length} Passed
+                Cat A · Internal Geometry: {validationReport.passedCount}/{validationReport.checks.length} Passed
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-medium ${
+                  drawingVisualVerifiedCount === validationReport.drawingComparisonChecks.length
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                    : 'border-amber-300 bg-amber-50 text-amber-800'
+                }`}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                Cat B · CAD Visual Match: {drawingVisualVerifiedCount}/{validationReport.drawingComparisonChecks.length} Visually Checked
               </span>
             </div>
           </div>
@@ -507,24 +557,42 @@ export function TypeA1BlueprintValidation() {
                 />
                 <span className="w-12 font-mono">{overlayScaleMatch.toFixed(3)}</span>
               </div>
+
+              <button
+                type="button"
+                onClick={resetOverlayAlignment}
+                className="ml-auto inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Reset Overlay Alignment
+              </button>
             </div>
 
             <InteractiveViewport
               title="Overlay Registration Inspection (CAD Drawing + Vector SVG)"
-              subtitle="Red/Orange lines show walls & door arcs generated from TYPE_A1_PLAN overlaid on original PNR CAD drawing"
-              badgeText="Alignment Check"
-              badgeVariant="dev"
+              subtitle="Use opacity, scale, and X/Y controls to inspect SVG walls over /assets/lumina/plans/renders/type_a_floors_4_to_12.png (margins preserved)"
+              badgeText={
+                drawingVisualVerifiedCount === validationReport.drawingComparisonChecks.length
+                  ? 'Visually Verified'
+                  : 'Requires Visual Inspection'
+              }
+              badgeVariant={
+                drawingVisualVerifiedCount === validationReport.drawingComparisonChecks.length
+                  ? 'verified'
+                  : 'dev'
+              }
               panZoom={overlayView}
               onChangePanZoom={setOverlayView}
-              defaultView={{ scale: 1.32, x: -12, y: 18 }}
+              defaultView={DEFAULT_OVERLAY_VIEW}
               testId="overlay-comparison-viewport"
             >
-              <div className="relative flex items-center justify-center">
+              {/* Fixed 2105:1488 CAD stage (736x520) keeps aspect ratios & margin offsets consistent across viewports */}
+              <div className="relative h-[520px] w-[736px] shrink-0 bg-white">
                 <img
                   src={TYPE_A1_PLAN.metadata.architecturalDrawingPng}
                   alt="Original CAD underlay"
                   draggable={false}
-                  className="max-h-[520px] w-auto bg-white object-contain"
+                  className="h-full w-full object-contain"
                 />
                 <div
                   className="pointer-events-none absolute inset-0 flex items-center justify-center"
@@ -534,7 +602,7 @@ export function TypeA1BlueprintValidation() {
                   }}
                 >
                   <div
-                    className="h-[520px] w-[520px]"
+                    className="h-[520px] w-[520px] shrink-0"
                     dangerouslySetInnerHTML={{ __html: overlaySvg }}
                   />
                 </div>
@@ -543,51 +611,162 @@ export function TypeA1BlueprintValidation() {
           </div>
         )}
 
-        {/* Automated Geometry Validation Report */}
-        <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Automated Coordinate Geometry & Topology Checks
-              </h2>
-              <p className="text-xs text-slate-500">
-                Live validation run against TYPE_A1_PLAN covering polygons, envelope boundaries, overlaps, wall connectivity, openings, conversions, and spatial positioning.
-              </p>
-            </div>
-            <span className="rounded bg-slate-100 px-2.5 py-1 font-mono text-xs text-slate-700">
-              {validationReport.passedCount} / {validationReport.checks.length} Passed ·{' '}
-              {validationReport.errorCount} Errors
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {validationReport.checks.map((chk) => (
-              <div
-                key={chk.id}
-                className={`rounded-md border p-3 ${
-                  chk.passed
-                    ? 'border-emerald-200 bg-emerald-50/40'
-                    : 'border-rose-300 bg-rose-50/60'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    {chk.passed ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                    ) : (
-                      <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
-                    )}
-                    <h3 className="text-sm font-semibold text-slate-900">{chk.title}</h3>
-                  </div>
-                  <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 ring-1 ring-slate-200">
-                    {chk.category}
-                  </span>
-                </div>
-                <p className="mt-1.5 pl-6 text-xs text-slate-700">{chk.details}</p>
+        {/* Validation Engine: Separated Category A (Automated) vs Category B (Visual Inspection Required) */}
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+          {/* Category A: Internal Geometry Checks */}
+          <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm xl:col-span-7">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Category A · Automated Internal Coordinate &amp; Geometry Checks
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Automated checks over TypeScript coordinate data only (polygons, Rect2D bounds overlap, continuity, openings, unit math, and schema tags). Does not prove CAD image alignment.
+                </p>
               </div>
-            ))}
-          </div>
-        </section>
+              <span className="rounded bg-emerald-50 px-2.5 py-1 font-mono text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
+                {validationReport.passedCount} / {validationReport.checks.length} Passed ·{' '}
+                {validationReport.errorCount} Errors
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {validationReport.checks.map((chk) => (
+                <div
+                  key={chk.id}
+                  className={`rounded-md border p-3 ${
+                    chk.passed
+                      ? 'border-emerald-200 bg-emerald-50/40'
+                      : 'border-rose-300 bg-rose-50/60'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      {chk.passed ? (
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                      ) : (
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
+                      )}
+                      <h3 className="text-sm font-semibold text-slate-900">{chk.title}</h3>
+                    </div>
+                    <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 ring-1 ring-slate-200">
+                      {chk.category}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 pl-6 text-xs text-slate-700">{chk.details}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Category B: Architectural Drawing Comparison (Manual Visual Inspection) */}
+          <section className="rounded-lg border border-amber-200 bg-white p-5 shadow-sm xl:col-span-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Category B · Architectural Drawing Comparison
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Requires human visual comparison in Side-by-Side &amp; Overlay modes; never auto-passed from internal coordinate checks.
+                </p>
+              </div>
+              <span className="rounded bg-amber-50 px-2.5 py-1 font-mono text-xs font-medium text-amber-800 ring-1 ring-amber-200">
+                {drawingVisualVerifiedCount} / {validationReport.drawingComparisonChecks.length} Inspected
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {validationReport.drawingComparisonChecks.map((item) => {
+                const currentStatus: ManualInspectionStatus =
+                  manualInspection[item.id] ?? item.status;
+                const isVerified = currentStatus === 'visually-verified';
+                const isDiscrepancy = currentStatus === 'discrepancy-noted';
+                return (
+                  <div
+                    key={item.id}
+                    className={`rounded-md border p-3 text-xs ${
+                      isVerified
+                        ? 'border-emerald-200 bg-emerald-50/40'
+                        : isDiscrepancy
+                          ? 'border-rose-300 bg-rose-50/50'
+                          : 'border-amber-200 bg-amber-50/40'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                          isVerified
+                            ? 'border-emerald-300 bg-emerald-100 text-emerald-800'
+                            : isDiscrepancy
+                              ? 'border-rose-300 bg-rose-100 text-rose-800'
+                              : 'border-amber-300 bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {isVerified
+                          ? 'Visually Verified'
+                          : isDiscrepancy
+                            ? 'Discrepancy Noted'
+                            : 'Requires Visual Inspection'}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-slate-700">{item.description}</p>
+                    <p className="mt-1 text-[11px] text-slate-500">{item.inspectionGuidance}</p>
+
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setManualInspection((prev) => ({
+                            ...prev,
+                            [item.id]: 'visually-verified',
+                          }))
+                        }
+                        className={`rounded border px-2 py-1 text-[11px] font-medium ${
+                          isVerified
+                            ? 'border-emerald-600 bg-emerald-600 text-white'
+                            : 'border-slate-300 bg-white text-slate-700 hover:bg-emerald-50'
+                        }`}
+                      >
+                        Mark Visually Verified
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setManualInspection((prev) => ({
+                            ...prev,
+                            [item.id]: 'discrepancy-noted',
+                          }))
+                        }
+                        className={`rounded border px-2 py-1 text-[11px] font-medium ${
+                          isDiscrepancy
+                            ? 'border-rose-600 bg-rose-600 text-white'
+                            : 'border-slate-300 bg-white text-slate-700 hover:bg-rose-50'
+                        }`}
+                      >
+                        Flag Discrepancy
+                      </button>
+                      {currentStatus !== 'requires-visual-inspection' && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setManualInspection((prev) => ({
+                              ...prev,
+                              [item.id]: 'requires-visual-inspection',
+                            }))
+                          }
+                          className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-500 hover:bg-slate-50"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
 
         {/* Honest Verification Classification Audit + 15-Space Breakdown */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">

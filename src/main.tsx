@@ -8,14 +8,9 @@ const TypeA1BlueprintValidation = React.lazy(
 );
 
 function isTypeA1ValidationRoute(): boolean {
-  if (typeof window === 'undefined') return false;
-  const { pathname, hash, search } = window.location;
-  const params = new URLSearchParams(search);
-  return (
-    pathname === '/dev/type-a1-validation' ||
-    hash === '#/dev/type-a1-validation' ||
-    params.get('dev') === 'type-a1-validation'
-  );
+  if (!import.meta.env.DEV || typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.get('dev') === 'type-a1-validation';
 }
 
 const rootElement = document.getElementById('root')!;

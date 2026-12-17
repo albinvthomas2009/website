@@ -99,13 +99,24 @@ test('Certified RERA statistics align with architectural drawing schedule and ex
   assert.equal(TYPE_A1_BOUNDARY.certifiedAreasStatus, 'verified-from-drawing');
 });
 
-test('Automated geometry validator passes all polygon, overlap, wall, opening, unit, and positioning checks', () => {
+test('Automated Category A checks pass while Category B drawing comparison remains requires-visual-inspection', () => {
   const report = validateFloorPlan(TYPE_A1_PLAN);
   for (const check of report.checks) {
+    assert.equal(check.scope, 'internal-geometry');
     assert.equal(check.passed, true, `Validation check failed [${check.id}]: ${check.details}`);
   }
   assert.equal(report.isValid, true);
   assert.equal(report.errorCount, 0);
+
+  const overlapCheck = report.checks.find((c) => c.id === 'chk-room-overlaps');
+  assert.ok(overlapCheck?.details.includes('not exact arbitrary polygon intersection'));
+
+  assert.equal(report.drawingComparisonChecks.length, 4);
+  for (const item of report.drawingComparisonChecks) {
+    assert.equal(item.scope, 'drawing-comparison');
+    assert.equal(item.status, 'requires-visual-inspection');
+    assert.equal(item.requiresVisualInspection, true);
+  }
 });
 
 test('generateBlueprintSvg produces valid architectural and overlay SVGs from coordinate data', () => {
