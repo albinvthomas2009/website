@@ -5,27 +5,33 @@
  * Architectural Source: /public/assets/lumina/plans/type_a_floors_4_to_12.pdf
  * Cad Reference Render: /public/assets/lumina/plans/renders/type_a_floors_4_to_12.png
  *
- * Certified RERA Statistics from Drawing:
+ * Certified RERA Statistics Printed on Drawing:
  *  - Carpet Area: 1,141 sq. ft. (106.00 sq. m)
- *  - Exclusive Balcony Area: 53 sq. ft. (4.92 sq. m)
+ *  - Exclusive Balcony Area: 53 sq. ft. (4.92 sq. m — matches Balcony 1: 150 × 330 cm)
  *  - Plinth Area: 1,287 sq. ft. (119.57 sq. m)
  *  - Super Built-up Area: 1,610 sq. ft. (149.57 sq. m)
  *  - Floor Range: Typical Floors 04 to 12
  *
+ * Classification Policy (Traceable & Honest):
+ *  - 'verified-from-drawing': Explicitly printed numeric dimension or certified area on PDF.
+ *  - 'verified-symbol-on-drawing': Wall/opening/feature symbol visible on CAD sheet (without printed numerals).
+ *  - 'provisional-scaled-from-cad': X/Y coordinates scaled proportionally from CAD geometry (~1.48 cm/px) because global coordinates are not printed.
+ *  - 'provisional-assumption': Modelling assumptions (280 cm ceiling height, 20 cm/12 cm wall thickness, opening widths/sills/headers) pending structural drawings.
+ *  - 'provisional-requires-verification': Unlabelled exterior features (Balcony 2 & Balcony 3 dashed projections) requiring architectural verification.
+ *
  * Coordinate System Specification:
  *  - Units: Centimetres (cm)
- *  - Origin (0, 0): North-West corner of the apartment boundary envelope
- *  - Positive X (+X): Towards East (right in architectural plan)
- *  - Positive Y (+Y): Towards South (downward in 2D blueprint / SVG representation)
- *  - 3D World Space Translation:
- *      x_3d (m) = (x_cm - origin_center_x) / 100
- *      y_3d (m) = elevation / 100
- *      z_3d (m) = (y_cm - origin_center_y) / 100
+ *  - Origin (0, 0): Top-left margin outside North-West exterior corner
+ *  - Positive X (+X): Left-to-right across the CAD sheet (Plan-East; True CAD Compass: South)
+ *  - Positive Y (+Y): Top-to-bottom down the CAD sheet (Plan-South; True CAD Compass: West)
  * ============================================================================
  */
 
 export type VerificationStatus =
   | 'verified-from-drawing'
+  | 'verified-symbol-on-drawing'
+  | 'provisional-scaled-from-cad'
+  | 'provisional-assumption'
   | 'provisional-requires-verification';
 
 export interface Point2D {
@@ -41,15 +47,17 @@ export interface Rect2D {
 }
 
 export interface DimensionSpec {
-  /** Width in centimetres along East-West axis. */
+  /** Width in centimetres along horizontal plan axis. */
   widthCm: number;
-  /** Length in centimetres along North-South axis. */
+  /** Length in centimetres along vertical plan axis. */
   lengthCm: number;
   /** Exact printed label appearing on the architectural CAD drawing, if present. */
   printedLabel?: string;
   /** Area in square metres calculated from width and length. */
   areaSqM: number;
-  /** Verification status of the dimensions. */
+  /** Area in square feet calculated from areaSqM (1 sq.m = 10.7639104 sq.ft). */
+  areaSqFt: number;
+  /** Verification status of the width/length numbers. */
   status: VerificationStatus;
   /** Notes explaining source or architectural verification requirements. */
   verificationNotes: string;
@@ -65,6 +73,11 @@ export type RoomCategory =
   | 'dressing'
   | 'balcony';
 
+export type FeatureClassification =
+  | 'confirmed-interior-space'
+  | 'confirmed-balcony'
+  | 'provisional-exterior-projection';
+
 export interface RoomSpaceSpec {
   /** Canonical ID (e.g., 'room-01-living'). */
   id: string;
@@ -74,19 +87,26 @@ export interface RoomSpaceSpec {
   name: string;
   /** Functional category. */
   category: RoomCategory;
+  /** Architectural distinction between confirmed spaces and provisional facade projections. */
+  featureClassification: FeatureClassification;
   /** Architectural dimensions in centimetres. */
   dimensions: DimensionSpec;
-  /** 2D axis-aligned bounding box of interior space in cm. */
+  /** 2D axis-aligned bounding box in cm (scaled proportionally from CAD). */
   bounds: Rect2D;
   /** Polygon vertices defining the room boundary in cm. */
   polygon: Point2D[];
+  /** Explicit status for X/Y coordinate placement (never claimed as printed coordinates). */
+  coordinatePlacementStatus: 'provisional-scaled-from-cad';
   /** Recommended anchor point for blueprint text labels. */
   labelPosition: Point2D;
-  /** Standard clear ceiling height in cm (provisional 280 cm). */
+  /** Modelling assumption for clear floor-to-ceiling height in cm. */
   clearHeightCm: number;
+  /** Explicit verification status for ceiling height (always provisional until section drawing supplied). */
+  clearHeightStatus: 'provisional-assumption';
+  clearHeightNotes: string;
   /** Reference image asset from /public/assets/lumina/rooms/a1/. */
   imageUrl: string;
-  /** Verification status. */
+  /** Overall room specification verification status. */
   status: VerificationStatus;
 }
 
@@ -101,21 +121,33 @@ export interface WallOpeningSpec {
   id: string;
   kind: WallOpeningKind;
   wallId: string;
-  /** Start coordinate along the wall in cm. */
+  /** Start coordinate along the wall centerline in cm. */
   start: Point2D;
-  /** End coordinate along the wall in cm. */
+  /** End coordinate along the wall centerline in cm. */
   end: Point2D;
-  /** Clear opening width in centimetres. */
+  /** Provisional clear opening width in centimetres (not printed on PDF). */
   widthCm: number;
-  /** Window sill height above finished floor level in cm (0 for doors). */
+  /** Provisional window sill height above finished floor level in cm (0 for doors). */
   sillHeightCm: number;
-  /** Opening header height above finished floor level in cm. */
+  /** Provisional opening header height above finished floor level in cm. */
   openingTopCm: number;
-  /** Door swing direction for blueprint representation. */
-  swingDirection?: 'inward-left' | 'inward-right' | 'outward-left' | 'outward-right' | 'sliding';
-  /** Verification status. */
-  status: VerificationStatus;
-  verificationNotes?: string;
+  /** Door swing direction in plan-view directions. */
+  swingDirection?:
+    | 'north-hinge-west'
+    | 'north-hinge-east'
+    | 'south-hinge-west'
+    | 'south-hinge-east'
+    | 'east-hinge-north'
+    | 'east-hinge-south'
+    | 'west-hinge-north'
+    | 'west-hinge-south'
+    | 'sliding'
+    | 'open';
+  /** Status of opening existence and wall placement (from CAD symbol). */
+  positionStatus: 'verified-symbol-on-drawing';
+  /** Status of numeric width, sill height, and header height (never printed on PDF). */
+  dimensionsStatus: 'provisional-assumption';
+  verificationNotes: string;
 }
 
 export interface WallSegmentSpec {
@@ -124,18 +156,28 @@ export interface WallSegmentSpec {
   start: Point2D;
   end: Point2D;
   thicknessCm: number;
+  /** Wall thickness is a modelling assumption (not printed on floor plan PDF). */
+  thicknessStatus: 'provisional-assumption';
+  thicknessNotes: string;
+  /** Wall placement/topology comes from visual CAD inspection. */
+  placementStatus: 'provisional-scaled-from-cad';
   isExterior: boolean;
   openings: WallOpeningSpec[];
-  status: VerificationStatus;
 }
 
 export interface ApartmentBoundary {
+  /** Provisional scaled exterior footprint polygon derived from CAD geometry (in cm). */
   polygon: Point2D[];
+  /** Bounding box of the scaled coordinate canvas (NOT an architecturally measured overall dimension). */
   boundingBox: Rect2D;
+  overallDimensionsStatus: 'provisional-scaled-from-cad';
+  overallDimensionsNotes: string;
+  /** Certified area values printed explicitly in the PDF title table. */
   reraCarpetSqFt: number;
   exclusiveBalconySqFt: number;
   plinthSqFt: number;
   superBuiltUpSqFt: number;
+  certifiedAreasStatus: 'verified-from-drawing';
 }
 
 export interface TypeA1FloorPlanData {
@@ -148,11 +190,19 @@ export interface TypeA1FloorPlanData {
     architecturalDrawingPdf: string;
     architecturalDrawingPng: string;
     unitOfMeasure: 'centimetres';
-    orientation: {
-      north: 'Up / Negative Y in standard Cartesian, Positive Y in screen SVG';
-      east: 'Right / Positive X';
-      south: 'Down / Positive Y in screen SVG';
-      west: 'Left / Negative X';
+    cadScaleNote: string;
+    planViewOrientation: {
+      top: string;
+      right: string;
+      bottom: string;
+      left: string;
+    };
+    drawingCompassOrientation: {
+      note: string;
+      top: string;
+      right: string;
+      bottom: string;
+      left: string;
     };
   };
   boundary: ApartmentBoundary;
@@ -162,6 +212,7 @@ export interface TypeA1FloorPlanData {
   windows: WallOpeningSpec[];
   verificationChecklist: {
     item: string;
+    category: 'room-dimension' | 'coordinate-placement' | 'architectural-assumption' | 'exterior-feature' | 'opening' | 'orientation';
     location: string;
     currentValue: string;
     notes: string;
@@ -169,20 +220,43 @@ export interface TypeA1FloorPlanData {
   }[];
 }
 
+const SQM_TO_SQFT = 10.7639104;
+function calcAreaSqM(wCm: number, lCm: number): number {
+  return Number(((wCm * lCm) / 10000).toFixed(4));
+}
+function calcAreaSqFt(areaSqM: number): number {
+  return Number((areaSqM * SQM_TO_SQFT).toFixed(2));
+}
+
 /**
- * Standard wall thickness conventions (cm) based on structural engineering drawings:
- * - Exterior masonry/shear walls: 20 cm
- * - Interior partition walls: 12 cm
- * - Plumbing chase / shaft walls: 15 cm
+ * Provisional wall thickness modelling assumptions (cm).
+ * NOTE: The supplied 2D marketing floor plan PDF does not print wall thicknesses.
+ * On the CAD render, exterior walls scale to ~15 cm (10 px) and interior walls to ~10–12 cm (7 px).
+ * Retaining 20 cm exterior and 12 cm interior as provisional assumptions pending structural drawings.
  */
 export const WALL_THICKNESS = {
   EXTERIOR: 20,
   INTERIOR: 12,
   CHASE: 15,
-} as const;
+  STATUS: 'provisional-assumption' as const,
+  NOTES:
+    'Provisional modelling assumption: wall thicknesses are not printed on type_a_floors_4_to_12.pdf. Pending structural/masonry schedule.',
+};
+
+export const CLEAR_CEILING_HEIGHT = {
+  VALUE_CM: 280,
+  STATUS: 'provisional-assumption' as const,
+  NOTES:
+    'Provisional modelling assumption (280 cm / 2.80 m): floor-to-ceiling height is not supplied in the 2D floor plan PDF.',
+};
 
 /**
- * All 15 individual room spaces with exact dimensions printed on the CAD drawing.
+ * Central Structural / Partition Spine X-Coordinates (cm):
+ * - West main exterior wall centerline: x = 90 (outer face x = 80, inner face x = 100)
+ * - Central West-East spine wall centerline: x = 808 (left inner face x = 802, right inner face x = 814)
+ *   - Bed 1 (100..540) + wall (540..552) + Toilet 1 (552..802) = 802
+ *   - Balcony 1 (85..235) + sliding wall (235..247) + Dining (247..802) = 802
+ *   - Bed 3 (100..460) + wall (460..472) + Living (472..802) = 802
  */
 export const TYPE_A1_ROOMS: RoomSpaceSpec[] = [
   // 01. Living Room
@@ -191,23 +265,28 @@ export const TYPE_A1_ROOMS: RoomSpaceSpec[] = [
     number: '01',
     name: 'Living Room',
     category: 'living',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 330,
       lengthCm: 340,
       printedLabel: '330 × 340 cm',
-      areaSqM: 11.22,
+      areaSqM: calcAreaSqM(330, 340),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(330, 340)),
       status: 'verified-from-drawing',
       verificationNotes: 'Explicitly printed on CAD drawing: LIVING 330x340',
     },
-    bounds: { x: 492, y: 692, width: 330, length: 340 },
+    bounds: { x: 472, y: 754, width: 330, length: 340 },
     polygon: [
-      { x: 492, y: 692 },
-      { x: 822, y: 692 },
-      { x: 822, y: 1032 },
-      { x: 492, y: 1032 },
+      { x: 472, y: 754 },
+      { x: 802, y: 754 },
+      { x: 802, y: 1094 },
+      { x: 472, y: 1094 },
     ],
-    labelPosition: { x: 657, y: 862 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 637, y: 924 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/01_living_room.jpg',
     status: 'verified-from-drawing',
   },
@@ -218,239 +297,285 @@ export const TYPE_A1_ROOMS: RoomSpaceSpec[] = [
     number: '02',
     name: 'Dining Room',
     category: 'dining',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 555,
       lengthCm: 330,
       printedLabel: '555 × 330 cm',
-      areaSqM: 18.315,
+      areaSqM: calcAreaSqM(555, 330),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(555, 330)),
       status: 'verified-from-drawing',
       verificationNotes: 'Explicitly printed on CAD drawing: DINING 555x330',
     },
-    bounds: { x: 282, y: 362, width: 555, length: 330 },
+    bounds: { x: 247, y: 422, width: 555, length: 330 },
     polygon: [
-      { x: 282, y: 362 },
-      { x: 837, y: 362 },
-      { x: 837, y: 692 },
-      { x: 282, y: 692 },
+      { x: 247, y: 422 },
+      { x: 802, y: 422 },
+      { x: 802, y: 752 },
+      { x: 247, y: 752 },
     ],
-    labelPosition: { x: 559, y: 527 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 525, y: 587 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/02_dining_room.jpg',
     status: 'verified-from-drawing',
   },
 
-  // 03. Bedroom 1 (Master Bedroom 1 · North-West)
+  // 03. Bedroom 1 (Plan North-West)
   {
     id: 'room-03-bedroom-1',
     number: '03',
     name: 'Bedroom 1',
     category: 'bedroom',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 440,
       lengthCm: 330,
       printedLabel: '440 × 330 cm',
-      areaSqM: 14.52,
+      areaSqM: calcAreaSqM(440, 330),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(440, 330)),
       status: 'verified-from-drawing',
       verificationNotes: 'Explicitly printed on CAD drawing: BED 440x330',
     },
-    bounds: { x: 120, y: 20, width: 440, length: 330 },
+    bounds: { x: 100, y: 80, width: 440, length: 330 },
     polygon: [
-      { x: 120, y: 20 },
-      { x: 560, y: 20 },
-      { x: 560, y: 350 },
-      { x: 120, y: 350 },
+      { x: 100, y: 80 },
+      { x: 540, y: 80 },
+      { x: 540, y: 410 },
+      { x: 100, y: 410 },
     ],
-    labelPosition: { x: 340, y: 185 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 320, y: 245 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/03_bedroom_1.jpg',
     status: 'verified-from-drawing',
   },
 
-  // 04. Bedroom 2 (South-East Suite)
+  // 04. Bedroom 2 (Plan South-East)
   {
     id: 'room-04-bedroom-2',
     number: '04',
     name: 'Bedroom 2',
     category: 'bedroom',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 420,
       lengthCm: 330,
       printedLabel: '420 × 330 cm',
-      areaSqM: 13.86,
+      areaSqM: calcAreaSqM(420, 330),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(420, 330)),
       status: 'verified-from-drawing',
-      verificationNotes: 'Explicitly printed on CAD drawing: BED 420x330',
+      verificationNotes:
+        'Explicitly printed on CAD drawing: BED 420x330. South side features an unlabelled wardrobe recess (~58 cm deep) aligning with Living south wall.',
     },
-    bounds: { x: 900, y: 646, width: 420, length: 330 },
+    bounds: { x: 814, y: 706, width: 420, length: 330 },
     polygon: [
-      { x: 900, y: 646 },
-      { x: 1320, y: 646 },
-      { x: 1320, y: 976 },
-      { x: 900, y: 976 },
+      { x: 814, y: 706 },
+      { x: 1234, y: 706 },
+      { x: 1234, y: 1036 },
+      { x: 814, y: 1036 },
     ],
-    labelPosition: { x: 1110, y: 811 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 1024, y: 871 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/04_bedroom_2.jpg',
     status: 'verified-from-drawing',
   },
 
-  // 05. Bedroom 3 (South-West Suite)
+  // 05. Bedroom 3 (Plan South-West)
   {
     id: 'room-05-bedroom-3',
     number: '05',
     name: 'Bedroom 3',
     category: 'bedroom',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 360,
       lengthCm: 330,
       printedLabel: '360 × 330 cm',
-      areaSqM: 11.88,
+      areaSqM: calcAreaSqM(360, 330),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(360, 330)),
       status: 'verified-from-drawing',
       verificationNotes: 'Explicitly printed on CAD drawing: BED 360x330',
     },
-    bounds: { x: 120, y: 704, width: 360, length: 330 },
+    bounds: { x: 100, y: 764, width: 360, length: 330 },
     polygon: [
-      { x: 120, y: 704 },
-      { x: 480, y: 704 },
-      { x: 480, y: 1034 },
-      { x: 120, y: 1034 },
+      { x: 100, y: 764 },
+      { x: 460, y: 764 },
+      { x: 460, y: 1094 },
+      { x: 100, y: 1094 },
     ],
-    labelPosition: { x: 300, y: 869 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 280, y: 929 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/05_bedroom_3.jpg',
     status: 'verified-from-drawing',
   },
 
-  // 06. Kitchen
+  // 06. Kitchen (Plan North-East)
   {
     id: 'room-06-kitchen',
     number: '06',
     name: 'Kitchen',
     category: 'kitchen',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 300,
       lengthCm: 290,
       printedLabel: '300 × 290 cm',
-      areaSqM: 8.7,
+      areaSqM: calcAreaSqM(300, 290),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(300, 290)),
       status: 'verified-from-drawing',
       verificationNotes: 'Explicitly printed on CAD drawing: KITCHEN 300x290',
     },
-    bounds: { x: 912, y: 182, width: 300, length: 290 },
+    bounds: { x: 814, y: 242, width: 300, length: 290 },
     polygon: [
-      { x: 912, y: 182 },
-      { x: 1212, y: 182 },
-      { x: 1212, y: 472 },
-      { x: 912, y: 472 },
+      { x: 814, y: 242 },
+      { x: 1114, y: 242 },
+      { x: 1114, y: 532 },
+      { x: 814, y: 532 },
     ],
-    labelPosition: { x: 1062, y: 327 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 964, y: 387 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/06_kitchen.jpg',
     status: 'verified-from-drawing',
   },
 
-  // 07. Working Area (Wash Area / Utility)
+  // 07. Working Area (Plan North-East Utility)
   {
     id: 'room-07-working-area',
     number: '07',
     name: 'Working Area',
     category: 'utility',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 300,
       lengthCm: 150,
       printedLabel: '300 × 150 cm',
-      areaSqM: 4.5,
+      areaSqM: calcAreaSqM(300, 150),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(300, 150)),
       status: 'verified-from-drawing',
       verificationNotes: 'Explicitly printed on CAD drawing: W/AREA 300x150',
     },
-    bounds: { x: 912, y: 20, width: 300, length: 150 },
+    bounds: { x: 814, y: 80, width: 300, length: 150 },
     polygon: [
-      { x: 912, y: 20 },
-      { x: 1212, y: 20 },
-      { x: 1212, y: 170 },
-      { x: 912, y: 170 },
+      { x: 814, y: 80 },
+      { x: 1114, y: 80 },
+      { x: 1114, y: 230 },
+      { x: 814, y: 230 },
     ],
-    labelPosition: { x: 1062, y: 95 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 964, y: 155 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/07_working_area.jpg',
     status: 'verified-from-drawing',
   },
 
-  // 08. Toilet 1 (Attached to Bedroom 1 via Dress 1)
+  // 08. Toilet 1 (Ensuite · Bedroom 1)
   {
     id: 'room-08-toilet-1',
     number: '08',
     name: 'Toilet 1',
     category: 'toilet',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 250,
       lengthCm: 150,
       printedLabel: '250 × 150 cm',
-      areaSqM: 3.75,
+      areaSqM: calcAreaSqM(250, 150),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(250, 150)),
       status: 'verified-from-drawing',
       verificationNotes: 'Explicitly printed on CAD drawing: TOILET 250x150',
     },
-    bounds: { x: 572, y: 20, width: 250, length: 150 },
+    bounds: { x: 552, y: 80, width: 250, length: 150 },
     polygon: [
-      { x: 572, y: 20 },
-      { x: 822, y: 20 },
-      { x: 822, y: 170 },
-      { x: 572, y: 170 },
+      { x: 552, y: 80 },
+      { x: 802, y: 80 },
+      { x: 802, y: 230 },
+      { x: 552, y: 230 },
     ],
-    labelPosition: { x: 697, y: 95 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 677, y: 155 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/08_toilet_1.jpg',
     status: 'verified-from-drawing',
   },
 
-  // 09. Toilet 2 (Attached to Bedroom 2 via Dress 2)
+  // 09. Toilet 2 (Ensuite · Bedroom 2)
   {
     id: 'room-09-toilet-2',
     number: '09',
     name: 'Toilet 2',
     category: 'toilet',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 240,
       lengthCm: 150,
       printedLabel: '240 × 150 cm',
-      areaSqM: 3.6,
+      areaSqM: calcAreaSqM(240, 150),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(240, 150)),
       status: 'verified-from-drawing',
       verificationNotes: 'Explicitly printed on CAD drawing: TOILET 240x150',
     },
-    bounds: { x: 1069, y: 484, width: 240, length: 150 },
+    bounds: { x: 971, y: 544, width: 240, length: 150 },
     polygon: [
-      { x: 1069, y: 484 },
-      { x: 1309, y: 484 },
-      { x: 1309, y: 634 },
-      { x: 1069, y: 634 },
+      { x: 971, y: 544 },
+      { x: 1211, y: 544 },
+      { x: 1211, y: 694 },
+      { x: 971, y: 694 },
     ],
-    labelPosition: { x: 1189, y: 559 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 1091, y: 619 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/09_toilet_2.jpg',
     status: 'verified-from-drawing',
   },
 
-  // 10. Toilet 3 (Attached to Bedroom 3)
+  // 10. Toilet 3 (Ensuite · Bedroom 3)
   {
     id: 'room-10-toilet-3',
     number: '10',
     name: 'Toilet 3',
     category: 'toilet',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 150,
       lengthCm: 205,
       printedLabel: '150 × 205 cm',
-      areaSqM: 3.075,
+      areaSqM: calcAreaSqM(150, 205),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(150, 205)),
       status: 'verified-from-drawing',
       verificationNotes: 'Explicitly printed on CAD drawing: TOILET 150x205',
     },
-    bounds: { x: 120, y: 1054, width: 150, length: 205 },
+    bounds: { x: 100, y: 1106, width: 150, length: 205 },
     polygon: [
-      { x: 120, y: 1054 },
-      { x: 270, y: 1054 },
-      { x: 270, y: 1259 },
-      { x: 120, y: 1259 },
+      { x: 100, y: 1106 },
+      { x: 250, y: 1106 },
+      { x: 250, y: 1311 },
+      { x: 100, y: 1311 },
     ],
-    labelPosition: { x: 195, y: 1156 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 175, y: 1208 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/10_toilet_3.jpg',
     status: 'verified-from-drawing',
   },
@@ -461,23 +586,29 @@ export const TYPE_A1_ROOMS: RoomSpaceSpec[] = [
     number: '11',
     name: 'Dressing Room 1',
     category: 'dressing',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 190,
       lengthCm: 115,
       printedLabel: '190 × 115 cm',
-      areaSqM: 2.185,
+      areaSqM: calcAreaSqM(190, 115),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(190, 115)),
       status: 'verified-from-drawing',
-      verificationNotes: 'Explicitly printed on CAD drawing: DRESS 190x115',
+      verificationNotes:
+        'Explicitly printed on CAD drawing: DRESS 190x115. Opens directly from Bedroom 1 east passage; flanked by built-in wardrobe & Dining wash-basin alcove to the south.',
     },
-    bounds: { x: 572, y: 182, width: 190, length: 115 },
+    bounds: { x: 552, y: 242, width: 190, length: 115 },
     polygon: [
-      { x: 572, y: 182 },
-      { x: 762, y: 182 },
-      { x: 762, y: 297 },
-      { x: 572, y: 297 },
+      { x: 552, y: 242 },
+      { x: 742, y: 242 },
+      { x: 742, y: 357 },
+      { x: 552, y: 357 },
     ],
-    labelPosition: { x: 667, y: 239 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 647, y: 299 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/11_dressing_room_1.jpg',
     status: 'verified-from-drawing',
   },
@@ -488,708 +619,737 @@ export const TYPE_A1_ROOMS: RoomSpaceSpec[] = [
     number: '12',
     name: 'Dressing Room 2',
     category: 'dressing',
+    featureClassification: 'confirmed-interior-space',
     dimensions: {
       widthCm: 145,
       lengthCm: 150,
       printedLabel: '145 × 150 cm',
-      areaSqM: 2.175,
+      areaSqM: calcAreaSqM(145, 150),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(145, 150)),
       status: 'verified-from-drawing',
       verificationNotes: 'Explicitly printed on CAD drawing: DRESS 145x150',
     },
-    bounds: { x: 912, y: 484, width: 145, length: 150 },
+    bounds: { x: 814, y: 544, width: 145, length: 150 },
     polygon: [
-      { x: 912, y: 484 },
-      { x: 1057, y: 484 },
-      { x: 1057, y: 634 },
-      { x: 912, y: 634 },
+      { x: 814, y: 544 },
+      { x: 959, y: 544 },
+      { x: 959, y: 694 },
+      { x: 814, y: 694 },
     ],
-    labelPosition: { x: 984, y: 559 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 886, y: 619 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/12_dressing_room_2.jpg',
     status: 'verified-from-drawing',
   },
 
-  // 13. Balcony 1 (Dining Terrace Balcony)
+  // 13. Balcony 1 (Dining Terrace Balcony — Confirmed Exclusive Balcony)
   {
     id: 'room-13-balcony-1',
     number: '13',
     name: 'Balcony 1',
     category: 'balcony',
+    featureClassification: 'confirmed-balcony',
     dimensions: {
       widthCm: 150,
       lengthCm: 330,
       printedLabel: '150 × 330 cm',
-      areaSqM: 4.95, // 53.28 sq. ft., matches certified RERA exclusive balcony (53 sq. ft.)
+      areaSqM: calcAreaSqM(150, 330),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(150, 330)),
       status: 'verified-from-drawing',
       verificationNotes:
-        'Explicitly printed on CAD drawing: BALCONY 150x330. Matches certified 53 sq. ft. Exclusive Balcony Area.',
+        'Explicitly printed on CAD drawing: BALCONY 150x330 (4.95 sq.m / 53.28 sq.ft). Matches the certified 53 sq. ft. Exclusive Balcony Area printed on the PDF.',
     },
-    bounds: { x: 120, y: 362, width: 150, length: 330 },
+    bounds: { x: 85, y: 422, width: 150, length: 330 },
     polygon: [
-      { x: 120, y: 362 },
-      { x: 270, y: 362 },
-      { x: 270, y: 692 },
-      { x: 120, y: 692 },
+      { x: 85, y: 422 },
+      { x: 235, y: 422 },
+      { x: 235, y: 752 },
+      { x: 85, y: 752 },
     ],
-    labelPosition: { x: 195, y: 527 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 160, y: 587 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/13_balcony_1.jpg',
     status: 'verified-from-drawing',
   },
 
-  // 14. Balcony 2 (Bedroom 2 Outlook · East Balcony)
+  // 14. Balcony 2 (Provisional Exterior Projection outside Bed 2 East Window)
   {
     id: 'room-14-balcony-2',
     number: '14',
     name: 'Balcony 2',
     category: 'balcony',
+    featureClassification: 'provisional-exterior-projection',
     dimensions: {
-      widthCm: 80,
+      widthCm: 70,
       lengthCm: 285,
-      printedLabel: '80 × 285 cm*',
-      areaSqM: 2.28,
+      printedLabel: 'Provisional ~70 × 285 cm*',
+      areaSqM: calcAreaSqM(70, 285),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(70, 285)),
       status: 'provisional-requires-verification',
       verificationNotes:
-        'Requires architectural verification: architectural projection shown on East facade outside Bed 2 and photographed in asset 14_balcony_2.jpg. Numerical dimension is not printed on 2D CAD sheet; provisional depth 80 cm, length 285 cm.',
+        'Requires architectural verification: shown on the CAD sheet only as an unlabelled dashed exterior facade projection / window sunshade outside Bedroom 2 (Plan-East). Not included in the certified 53 sq. ft. Exclusive Balcony Area.',
     },
-    bounds: { x: 1340, y: 665, width: 80, length: 285 },
+    bounds: { x: 1254, y: 716, width: 70, length: 285 },
     polygon: [
-      { x: 1340, y: 665 },
-      { x: 1420, y: 665 },
-      { x: 1420, y: 950 },
-      { x: 1340, y: 950 },
+      { x: 1254, y: 716 },
+      { x: 1324, y: 716 },
+      { x: 1324, y: 1001 },
+      { x: 1254, y: 1001 },
     ],
-    labelPosition: { x: 1380, y: 807 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 1289, y: 858 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/14_balcony_2.jpg',
     status: 'provisional-requires-verification',
   },
 
-  // 15. Balcony 3 (Bedroom 1 Outlook · West Balcony)
+  // 15. Balcony 3 (Provisional Exterior Projection outside Bed 1 West Window)
   {
     id: 'room-15-balcony-3',
     number: '15',
     name: 'Balcony 3',
     category: 'balcony',
+    featureClassification: 'provisional-exterior-projection',
     dimensions: {
-      widthCm: 80,
+      widthCm: 60,
       lengthCm: 200,
-      printedLabel: '80 × 200 cm*',
-      areaSqM: 1.6,
+      printedLabel: 'Provisional ~60 × 200 cm*',
+      areaSqM: calcAreaSqM(60, 200),
+      areaSqFt: calcAreaSqFt(calcAreaSqM(60, 200)),
       status: 'provisional-requires-verification',
       verificationNotes:
-        'Requires architectural verification: architectural projection shown on West facade outside Bed 1 and photographed in asset 15_balcony_3.jpg. Numerical dimension is not printed on 2D CAD sheet; provisional depth 80 cm, length 200 cm.',
+        'Requires architectural verification: shown on the CAD sheet only as an unlabelled dashed exterior facade projection / window sunshade outside Bedroom 1 (Plan-West). Not included in the certified 53 sq. ft. Exclusive Balcony Area.',
     },
-    bounds: { x: 20, y: 50, width: 80, length: 200 },
+    bounds: { x: 20, y: 120, width: 60, length: 200 },
     polygon: [
-      { x: 20, y: 50 },
-      { x: 100, y: 50 },
-      { x: 100, y: 250 },
-      { x: 20, y: 250 },
+      { x: 20, y: 120 },
+      { x: 80, y: 120 },
+      { x: 80, y: 320 },
+      { x: 20, y: 320 },
     ],
-    labelPosition: { x: 60, y: 150 },
-    clearHeightCm: 280,
+    coordinatePlacementStatus: 'provisional-scaled-from-cad',
+    labelPosition: { x: 50, y: 220 },
+    clearHeightCm: CLEAR_CEILING_HEIGHT.VALUE_CM,
+    clearHeightStatus: CLEAR_CEILING_HEIGHT.STATUS,
+    clearHeightNotes: CLEAR_CEILING_HEIGHT.NOTES,
     imageUrl: '/assets/lumina/rooms/a1/15_balcony_3.jpg',
     status: 'provisional-requires-verification',
   },
 ];
 
 /**
- * Exterior and interior wall segments with precise start/end coordinates and thickness in centimetres.
+ * Exterior & interior wall segments traced from CAD drawing centerline topology.
+ * All wall thicknesses (20 cm exterior, 12 cm interior) and numerical opening widths/heights
+ * are explicitly flagged as provisional-assumption pending structural/joinery schedules.
  */
 export const TYPE_A1_WALLS: WallSegmentSpec[] = [
-  // --- North Exterior Walls ---
+  // --- North Exterior Wall (continuous across Bed 1, Toilet 1, W/Area) ---
   {
-    id: 'w-ext-north-bed1',
-    name: 'North Exterior Wall (Bed 1)',
-    start: { x: 100, y: 10 },
-    end: { x: 572, y: 10 },
+    id: 'w-ext-north-main',
+    name: 'Plan-North Exterior Wall (Bed 1, Toilet 1 & W/Area)',
+    start: { x: 90, y: 70 },
+    end: { x: 1124, y: 70 },
     thicknessCm: WALL_THICKNESS.EXTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: true,
-    status: 'verified-from-drawing',
     openings: [
       {
         id: 'win-bed1-north',
         kind: 'window',
-        wallId: 'w-ext-north-bed1',
-        start: { x: 250, y: 10 },
-        end: { x: 400, y: 10 },
+        wallId: 'w-ext-north-main',
+        start: { x: 280, y: 70 },
+        end: { x: 430, y: 70 },
         widthCm: 150,
         sillHeightCm: 85,
         openingTopCm: 225,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Cyan window callout on CAD drawing',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Cyan window symbol visible on Bed 1 Plan-North wall; 150 cm width and 85/225 cm sill/header are provisional assumptions.',
       },
-    ],
-  },
-  {
-    id: 'w-ext-north-toilet1',
-    name: 'North Exterior Wall (Toilet 1)',
-    start: { x: 572, y: 10 },
-    end: { x: 837, y: 10 },
-    thicknessCm: WALL_THICKNESS.EXTERIOR,
-    isExterior: true,
-    status: 'verified-from-drawing',
-    openings: [
       {
         id: 'vent-toilet1-north',
         kind: 'ventilator',
-        wallId: 'w-ext-north-toilet1',
-        start: { x: 670, y: 10 },
-        end: { x: 730, y: 10 },
+        wallId: 'w-ext-north-main',
+        start: { x: 645, y: 70 },
+        end: { x: 705, y: 70 },
         widthCm: 60,
         sillHeightCm: 135,
         openingTopCm: 225,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Cyan ventilator callout on CAD drawing',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Cyan ventilator symbol visible on Toilet 1 Plan-North wall; 60 cm width and 135/225 cm sill/header are provisional assumptions.',
       },
-    ],
-  },
-  {
-    id: 'w-ext-north-warea',
-    name: 'North Exterior Wall (Working Area)',
-    start: { x: 897, y: 10 },
-    end: { x: 1232, y: 10 },
-    thicknessCm: WALL_THICKNESS.EXTERIOR,
-    isExterior: true,
-    status: 'verified-from-drawing',
-    openings: [
       {
         id: 'win-warea-north',
         kind: 'window',
-        wallId: 'w-ext-north-warea',
-        start: { x: 1000, y: 10 },
-        end: { x: 1120, y: 10 },
+        wallId: 'w-ext-north-main',
+        start: { x: 910, y: 70 },
+        end: { x: 1030, y: 70 },
         widthCm: 120,
         sillHeightCm: 100,
         openingTopCm: 225,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Cyan window callout on CAD drawing',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Cyan window symbol visible on Working Area Plan-North wall; 120 cm width and 100/225 cm sill/header are provisional assumptions.',
       },
     ],
   },
 
-  // --- East Exterior Walls ---
+  // --- Plan-East Exterior Walls ---
   {
     id: 'w-ext-east-kitchen',
-    name: 'East Exterior Wall (Working Area & Kitchen)',
-    start: { x: 1222, y: 10 },
-    end: { x: 1222, y: 478 },
+    name: 'Plan-East Exterior Wall (W/Area & Kitchen)',
+    start: { x: 1124, y: 70 },
+    end: { x: 1124, y: 538 },
     thicknessCm: WALL_THICKNESS.EXTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: true,
-    status: 'verified-from-drawing',
     openings: [
       {
         id: 'win-kitchen-east',
         kind: 'window',
         wallId: 'w-ext-east-kitchen',
-        start: { x: 1222, y: 260 },
-        end: { x: 1222, y: 380 },
+        start: { x: 1124, y: 310 },
+        end: { x: 1124, y: 430 },
         widthCm: 120,
         sillHeightCm: 95,
         openingTopCm: 225,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Cyan window callout on CAD drawing',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Cyan window symbol visible on Kitchen Plan-East wall; 120 cm width and sill/header are provisional assumptions.',
+      },
+    ],
+  },
+  {
+    id: 'w-ext-t2-north-step',
+    name: 'Toilet 2 Plan-North Exterior Step (into Service Duct)',
+    start: { x: 1124, y: 538 },
+    end: { x: 1221, y: 538 },
+    thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: true,
+    openings: [
+      {
+        id: 'vent-toilet2-north',
+        kind: 'ventilator',
+        wallId: 'w-ext-t2-north-step',
+        start: { x: 1140, y: 538 },
+        end: { x: 1200, y: 538 },
+        widthCm: 60,
+        sillHeightCm: 135,
+        openingTopCm: 225,
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Cyan ventilator symbol verified on Toilet 2 Plan-North wall opening to service duct; dimensions are provisional assumptions.',
       },
     ],
   },
   {
     id: 'w-ext-east-toilet2',
-    name: 'East Exterior Wall (Toilet 2)',
-    start: { x: 1319, y: 478 },
-    end: { x: 1319, y: 640 },
+    name: 'Plan-East Exterior Wall (Toilet 2)',
+    start: { x: 1221, y: 538 },
+    end: { x: 1221, y: 700 },
     thicknessCm: WALL_THICKNESS.EXTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: true,
-    status: 'verified-from-drawing',
-    openings: [
-      {
-        id: 'vent-toilet2-east',
-        kind: 'ventilator',
-        wallId: 'w-ext-east-toilet2',
-        start: { x: 1319, y: 530 },
-        end: { x: 1319, y: 590 },
-        widthCm: 60,
-        sillHeightCm: 135,
-        openingTopCm: 225,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Cyan ventilator callout on CAD drawing',
-      },
-    ],
+    openings: [],
+  },
+  {
+    id: 'w-ext-bed2-north-step',
+    name: 'Bedroom 2 Plan-North-East Exterior Step',
+    start: { x: 1221, y: 700 },
+    end: { x: 1244, y: 700 },
+    thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: true,
+    openings: [],
   },
   {
     id: 'w-ext-east-bed2',
-    name: 'East Exterior Wall (Bedroom 2)',
-    start: { x: 1330, y: 640 },
-    end: { x: 1330, y: 986 },
+    name: 'Plan-East Exterior Wall (Bedroom 2)',
+    start: { x: 1244, y: 700 },
+    end: { x: 1244, y: 1104 },
     thicknessCm: WALL_THICKNESS.EXTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: true,
-    status: 'verified-from-drawing',
     openings: [
       {
         id: 'win-bed2-east',
         kind: 'window',
         wallId: 'w-ext-east-bed2',
-        start: { x: 1330, y: 720 },
-        end: { x: 1330, y: 900 },
+        start: { x: 1244, y: 745 },
+        end: { x: 1244, y: 925 },
         widthCm: 180,
         sillHeightCm: 15,
         openingTopCm: 225,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Large full-height glazed window opening onto Balcony 2 outlook',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Long cyan glazed opening visible on Bedroom 2 Plan-East wall adjacent to dashed projection; width/sill/header are provisional assumptions.',
       },
     ],
   },
 
-  // --- South Exterior Walls ---
+  // --- Plan-South Exterior Walls ---
   {
-    id: 'w-ext-south-bed2',
-    name: 'South Exterior Wall (Bedroom 2)',
-    start: { x: 900, y: 986 },
-    end: { x: 1330, y: 986 },
+    id: 'w-ext-south-main',
+    name: 'Plan-South Exterior Wall (Bed 3, Living & Bed 2 Wardrobe Envelope)',
+    start: { x: 256, y: 1104 },
+    end: { x: 1244, y: 1104 },
     thicknessCm: WALL_THICKNESS.EXTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: true,
-    status: 'verified-from-drawing',
-    openings: [
-      {
-        id: 'win-bed2-south',
-        kind: 'window',
-        wallId: 'w-ext-south-bed2',
-        start: { x: 1040, y: 986 },
-        end: { x: 1190, y: 986 },
-        widthCm: 150,
-        sillHeightCm: 80,
-        openingTopCm: 225,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Cyan window callout on CAD drawing',
-      },
-    ],
-  },
-  {
-    id: 'w-ext-south-living',
-    name: 'South Exterior Wall (Main Entrance & Living)',
-    start: { x: 486, y: 1042 },
-    end: { x: 828, y: 1042 },
-    thicknessCm: WALL_THICKNESS.EXTERIOR,
-    isExterior: true,
-    status: 'verified-from-drawing',
     openings: [
       {
         id: 'door-main-entrance',
         kind: 'door',
-        wallId: 'w-ext-south-living',
-        start: { x: 710, y: 1042 },
-        end: { x: 810, y: 1042 },
+        wallId: 'w-ext-south-main',
+        start: { x: 695, y: 1104 },
+        end: { x: 795, y: 1104 },
         widthCm: 100,
         sillHeightCm: 0,
-        openingTopCm: 220,
-        swingDirection: 'inward-right',
-        status: 'verified-from-drawing',
-        verificationNotes: 'Main entry door swinging inward to the right into Living reception',
+        openingTopCm: 215,
+        swingDirection: 'north-hinge-east',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Main apartment entrance door shown on Plan-South wall of Living, hinged on right (east) jamb swinging inward into Living. 100 cm width & 215 cm height are provisional.',
       },
     ],
   },
   {
-    id: 'w-ext-south-bed3',
-    name: 'South Exterior Wall (Bedroom 3)',
-    start: { x: 270, y: 1044 },
-    end: { x: 486, y: 1044 },
-    thicknessCm: WALL_THICKNESS.EXTERIOR,
-    isExterior: true,
-    status: 'verified-from-drawing',
-    openings: [],
-  },
-  {
     id: 'w-ext-east-toilet3',
-    name: 'East Exterior Wall (Toilet 3 Projection)',
-    start: { x: 280, y: 1044 },
-    end: { x: 280, y: 1269 },
+    name: 'Plan-East Exterior Wall (Toilet 3 Projection)',
+    start: { x: 256, y: 1100 },
+    end: { x: 256, y: 1321 },
     thicknessCm: WALL_THICKNESS.EXTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: true,
-    status: 'verified-from-drawing',
     openings: [],
   },
   {
     id: 'w-ext-south-toilet3',
-    name: 'South Exterior Wall (Toilet 3)',
-    start: { x: 110, y: 1269 },
-    end: { x: 280, y: 1269 },
+    name: 'Plan-South Exterior Wall (Toilet 3)',
+    start: { x: 90, y: 1321 },
+    end: { x: 256, y: 1321 },
     thicknessCm: WALL_THICKNESS.EXTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: true,
-    status: 'verified-from-drawing',
-    openings: [
-      {
-        id: 'vent-toilet3-south',
-        kind: 'ventilator',
-        wallId: 'w-ext-south-toilet3',
-        start: { x: 165, y: 1269 },
-        end: { x: 225, y: 1269 },
-        widthCm: 60,
-        sillHeightCm: 135,
-        openingTopCm: 225,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Cyan ventilator callout on CAD drawing',
-      },
-    ],
-  },
-
-  // --- West Exterior Walls ---
-  {
-    id: 'w-ext-west-toilet3',
-    name: 'West Exterior Wall (Toilet 3)',
-    start: { x: 110, y: 1044 },
-    end: { x: 110, y: 1269 },
-    thicknessCm: WALL_THICKNESS.EXTERIOR,
-    isExterior: true,
-    status: 'verified-from-drawing',
     openings: [],
   },
+
+  // --- Plan-West Exterior Walls ---
   {
-    id: 'w-ext-west-bed3',
-    name: 'West Exterior Wall (Bedroom 3)',
-    start: { x: 110, y: 698 },
-    end: { x: 110, y: 1044 },
+    id: 'w-ext-west-main',
+    name: 'Plan-West Exterior Wall (Bed 1, Balcony 1 Parapet, Bed 3 & Toilet 3)',
+    start: { x: 90, y: 70 },
+    end: { x: 90, y: 1321 },
     thicknessCm: WALL_THICKNESS.EXTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: true,
-    status: 'verified-from-drawing',
-    openings: [
-      {
-        id: 'win-bed3-west',
-        kind: 'window',
-        wallId: 'w-ext-west-bed3',
-        start: { x: 110, y: 780 },
-        end: { x: 110, y: 930 },
-        widthCm: 150,
-        sillHeightCm: 85,
-        openingTopCm: 225,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Cyan window callout on CAD drawing',
-      },
-    ],
-  },
-  {
-    id: 'w-ext-west-balcony1',
-    name: 'West Railing Wall (Balcony 1)',
-    start: { x: 110, y: 356 },
-    end: { x: 110, y: 698 },
-    thicknessCm: WALL_THICKNESS.EXTERIOR,
-    isExterior: true,
-    status: 'verified-from-drawing',
-    openings: [
-      {
-        id: 'railing-balcony1-west',
-        kind: 'window',
-        wallId: 'w-ext-west-balcony1',
-        start: { x: 110, y: 380 },
-        end: { x: 110, y: 670 },
-        widthCm: 290,
-        sillHeightCm: 105,
-        openingTopCm: 240,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Exterior safety parapet and glass railing',
-      },
-    ],
-  },
-  {
-    id: 'w-ext-west-bed1',
-    name: 'West Exterior Wall (Bedroom 1)',
-    start: { x: 110, y: 10 },
-    end: { x: 110, y: 356 },
-    thicknessCm: WALL_THICKNESS.EXTERIOR,
-    isExterior: true,
-    status: 'verified-from-drawing',
     openings: [
       {
         id: 'win-bed1-west',
         kind: 'window',
-        wallId: 'w-ext-west-bed1',
-        start: { x: 110, y: 90 },
-        end: { x: 110, y: 270 },
-        widthCm: 180,
-        sillHeightCm: 15,
+        wallId: 'w-ext-west-main',
+        start: { x: 90, y: 145 },
+        end: { x: 90, y: 315 },
+        widthCm: 170,
+        sillHeightCm: 85,
         openingTopCm: 225,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Glazed window/door opening onto Balcony 3 outlook',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Cyan window symbol visible on Bedroom 1 Plan-West wall adjacent to dashed projection; numeric dimensions are provisional.',
+      },
+      {
+        id: 'railing-balcony1-west',
+        kind: 'window',
+        wallId: 'w-ext-west-main',
+        start: { x: 90, y: 422 },
+        end: { x: 90, y: 752 },
+        widthCm: 330,
+        sillHeightCm: 105,
+        openingTopCm: 240,
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Balcony 1 outer parapet wall line matching 330 cm balcony length; parapet height (105 cm) is a provisional assumption.',
+      },
+      {
+        id: 'win-bed3-west',
+        kind: 'window',
+        wallId: 'w-ext-west-main',
+        start: { x: 90, y: 840 },
+        end: { x: 90, y: 990 },
+        widthCm: 150,
+        sillHeightCm: 85,
+        openingTopCm: 225,
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Cyan window symbol visible on Bedroom 3 Plan-West wall; width/sill/header are provisional assumptions.',
+      },
+      {
+        id: 'vent-toilet3-west',
+        kind: 'ventilator',
+        wallId: 'w-ext-west-main',
+        start: { x: 90, y: 1150 },
+        end: { x: 90, y: 1210 },
+        widthCm: 60,
+        sillHeightCm: 135,
+        openingTopCm: 225,
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Cyan ventilator symbol verified on Toilet 3 Plan-West wall (adjacent to shaft [X]); dimensions are provisional assumptions.',
       },
     ],
   },
 
-  // --- Interior Partition Walls ---
+  // --- Central Spine Partition Wall (separates Bed 1/T1/Dining/Living from W/Area/Kitchen/Dress2/Bed2) ---
   {
-    id: 'w-int-bed1-south',
-    name: 'Bed 1 South Wall & Doorway',
-    start: { x: 120, y: 356 },
-    end: { x: 572, y: 356 },
+    id: 'w-int-center-spine',
+    name: 'Central North-South Structural Spine Wall',
+    start: { x: 808, y: 70 },
+    end: { x: 808, y: 1104 },
     thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: false,
-    status: 'verified-from-drawing',
     openings: [
       {
-        id: 'door-bed1-entry',
+        id: 'door-dining-kitchen',
         kind: 'door',
-        wallId: 'w-int-bed1-south',
-        start: { x: 450, y: 356 },
-        end: { x: 540, y: 356 },
+        wallId: 'w-int-center-spine',
+        start: { x: 808, y: 440 },
+        end: { x: 808, y: 525 },
+        widthCm: 85,
+        sillHeightCm: 0,
+        openingTopCm: 215,
+        swingDirection: 'east-hinge-south',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Hinged door symbol visible on CAD sheet opening from Dining into Kitchen, hinged on bottom (south) jamb; width/height are provisional.',
+      },
+      {
+        id: 'door-bed2-entry',
+        kind: 'door',
+        wallId: 'w-int-center-spine',
+        start: { x: 808, y: 716 },
+        end: { x: 808, y: 806 },
         widthCm: 90,
         sillHeightCm: 0,
         openingTopCm: 215,
-        swingDirection: 'inward-left',
-        status: 'verified-from-drawing',
-        verificationNotes: 'Doorway from lobby/corridor into Bedroom 1',
+        swingDirection: 'east-hinge-north',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Door symbol verified on Plan-West spine wall of Bedroom 2 (just below Dress 2), hinged on top (north) jamb swinging into Bed 2; width/height are provisional.',
       },
     ],
   },
+
+  // --- Interior Partition Walls (Left / West Block) ---
   {
-    id: 'w-int-bed1-east',
-    name: 'Bed 1 East Partition (to Dress 1)',
-    start: { x: 566, y: 20 },
-    end: { x: 566, y: 350 },
+    id: 'w-int-bed1-toilet1',
+    name: 'Bedroom 1 / Toilet 1 Divider (stops at open Dress 1 passage)',
+    start: { x: 546, y: 70 },
+    end: { x: 546, y: 236 },
     thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: false,
-    status: 'verified-from-drawing',
-    openings: [
-      {
-        id: 'door-bed1-dress1',
-        kind: 'door',
-        wallId: 'w-int-bed1-east',
-        start: { x: 566, y: 200 },
-        end: { x: 566, y: 280 },
-        widthCm: 80,
-        sillHeightCm: 0,
-        openingTopCm: 215,
-        swingDirection: 'inward-right',
-        status: 'verified-from-drawing',
-        verificationNotes: 'Doorway connecting Bedroom 1 to Dressing Room 1',
-      },
-    ],
+    openings: [],
   },
   {
-    id: 'w-int-t1-dress1',
-    name: 'Toilet 1 / Dress 1 Divider',
-    start: { x: 572, y: 176 },
-    end: { x: 762, y: 176 },
+    id: 'w-int-toilet1-dress1',
+    name: 'Toilet 1 / Dress 1 Divider (with Toilet 1 door)',
+    start: { x: 546, y: 236 },
+    end: { x: 808, y: 236 },
     thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: false,
-    status: 'verified-from-drawing',
     openings: [
       {
         id: 'door-dress1-toilet1',
         kind: 'door',
-        wallId: 'w-int-t1-dress1',
-        start: { x: 620, y: 176 },
-        end: { x: 695, y: 176 },
+        wallId: 'w-int-toilet1-dress1',
+        start: { x: 556, y: 236 },
+        end: { x: 631, y: 236 },
         widthCm: 75,
         sillHeightCm: 0,
         openingTopCm: 215,
-        swingDirection: 'inward-left',
-        status: 'verified-from-drawing',
-        verificationNotes: 'Doorway from Dressing Room 1 into Toilet 1',
+        swingDirection: 'north-hinge-west',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Door symbol shown on CAD between Dress 1 and Toilet 1, hinged on left (west) jamb swinging into Toilet 1; 75 cm width is provisional.',
       },
     ],
   },
   {
-    id: 'w-int-dining-balcony',
-    name: 'Dining / Balcony 1 Glazed Divider',
-    start: { x: 276, y: 362 },
-    end: { x: 276, y: 692 },
+    id: 'w-int-bed1-dining',
+    name: 'Bedroom 1 & Vanity Alcove / Dining Divider',
+    start: { x: 90, y: 416 },
+    end: { x: 808, y: 416 },
     thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: false,
-    status: 'verified-from-drawing',
+    openings: [
+      {
+        id: 'door-bed1-entry',
+        kind: 'door',
+        wallId: 'w-int-bed1-dining',
+        start: { x: 400, y: 416 },
+        end: { x: 490, y: 416 },
+        widthCm: 90,
+        sillHeightCm: 0,
+        openingTopCm: 215,
+        swingDirection: 'north-hinge-east',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Bedroom 1 entry door symbol shown on Plan-South wall opening from Dining, hinged on right (east) jamb; 90 cm width is provisional.',
+      },
+    ],
+  },
+  {
+    id: 'w-int-dining-balcony1',
+    name: 'Dining / Balcony 1 Glazed Sliding Divider',
+    start: { x: 241, y: 416 },
+    end: { x: 241, y: 758 },
+    thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: false,
     openings: [
       {
         id: 'door-dining-balcony1',
         kind: 'sliding-door',
-        wallId: 'w-int-dining-balcony',
-        start: { x: 276, y: 407 },
-        end: { x: 276, y: 647 },
+        wallId: 'w-int-dining-balcony1',
+        start: { x: 241, y: 467 },
+        end: { x: 241, y: 707 },
         widthCm: 240,
         sillHeightCm: 0,
         openingTopCm: 225,
         swingDirection: 'sliding',
-        status: 'verified-from-drawing',
-        verificationNotes: 'Sliding glass door opening from Dining onto Balcony 1',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Cyan sliding glazed door symbol visible between Dining and Balcony 1; width/height are provisional assumptions.',
       },
     ],
   },
   {
-    id: 'w-int-kitchen-warea',
-    name: 'Kitchen / Working Area Divider',
-    start: { x: 912, y: 176 },
-    end: { x: 1212, y: 176 },
+    id: 'w-int-dining-bed3',
+    name: 'Dining / Bedroom 3 Divider (with Bed 3 entry door)',
+    start: { x: 90, y: 758 },
+    end: { x: 466, y: 758 },
     thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: false,
-    status: 'verified-from-drawing',
+    openings: [
+      {
+        id: 'door-bed3-entry',
+        kind: 'door',
+        wallId: 'w-int-dining-bed3',
+        start: { x: 350, y: 758 },
+        end: { x: 440, y: 758 },
+        widthCm: 90,
+        sillHeightCm: 0,
+        openingTopCm: 215,
+        swingDirection: 'south-hinge-east',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Bedroom 3 entry door verified on Plan-North wall (from Dining), hinged on right (east) jamb swinging inward into Bed 3; 90 cm width is provisional.',
+      },
+    ],
+  },
+  {
+    id: 'w-int-living-bed3',
+    name: 'Bedroom 3 / Living Solid Partition Wall',
+    start: { x: 466, y: 758 },
+    end: { x: 466, y: 1104 },
+    thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: false,
+    openings: [],
+  },
+  {
+    id: 'w-int-bed3-toilet3',
+    name: 'Bedroom 3 / Toilet 3 Divider',
+    start: { x: 90, y: 1100 },
+    end: { x: 256, y: 1100 },
+    thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: false,
+    openings: [
+      {
+        id: 'door-bed3-toilet3',
+        kind: 'door',
+        wallId: 'w-int-bed3-toilet3',
+        start: { x: 105, y: 1100 },
+        end: { x: 180, y: 1100 },
+        widthCm: 75,
+        sillHeightCm: 0,
+        openingTopCm: 215,
+        swingDirection: 'south-hinge-west',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Door symbol shown on Plan-North wall of Toilet 3, hinged on left (west) jamb swinging into Toilet 3; 75 cm width is provisional.',
+      },
+    ],
+  },
+
+  // --- Interior Partition Walls (Right / East Block) ---
+  {
+    id: 'w-int-kitchen-warea',
+    name: 'Working Area / Kitchen Divider',
+    start: { x: 808, y: 236 },
+    end: { x: 1124, y: 236 },
+    thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
+    isExterior: false,
     openings: [
       {
         id: 'arch-kitchen-warea',
         kind: 'archway',
         wallId: 'w-int-kitchen-warea',
-        start: { x: 960, y: 176 },
-        end: { x: 1100, y: 176 },
-        widthCm: 140,
+        start: { x: 830, y: 236 },
+        end: { x: 940, y: 236 },
+        widthCm: 110,
         sillHeightCm: 0,
         openingTopCm: 220,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Open archway between Kitchen and Utility Wash Area',
-      },
-    ],
-  },
-  {
-    id: 'w-int-kitchen-west',
-    name: 'Kitchen West Wall (Archway to Dining/Lobby)',
-    start: { x: 906, y: 182 },
-    end: { x: 906, y: 472 },
-    thicknessCm: WALL_THICKNESS.INTERIOR,
-    isExterior: false,
-    status: 'verified-from-drawing',
-    openings: [
-      {
-        id: 'arch-kitchen-dining',
-        kind: 'archway',
-        wallId: 'w-int-kitchen-west',
-        start: { x: 906, y: 240 },
-        end: { x: 906, y: 360 },
-        widthCm: 120,
-        sillHeightCm: 0,
-        openingTopCm: 220,
-        status: 'verified-from-drawing',
-        verificationNotes: 'Archway connecting Dining corridor to Kitchen',
+        swingDirection: 'open',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Open utility threshold shown on west side between Kitchen and Working Area; 110 cm opening width is provisional.',
       },
     ],
   },
   {
     id: 'w-int-kitchen-south',
     name: 'Kitchen / Dress 2 & Toilet 2 Divider',
-    start: { x: 912, y: 478 },
-    end: { x: 1309, y: 478 },
+    start: { x: 808, y: 538 },
+    end: { x: 1124, y: 538 },
     thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: false,
-    status: 'verified-from-drawing',
     openings: [],
   },
   {
-    id: 'w-int-dress2-t2',
+    id: 'w-int-dress2-toilet2',
     name: 'Dress 2 / Toilet 2 Divider',
-    start: { x: 1063, y: 484 },
-    end: { x: 1063, y: 634 },
+    start: { x: 965, y: 538 },
+    end: { x: 965, y: 700 },
     thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: false,
-    status: 'verified-from-drawing',
     openings: [
       {
         id: 'door-dress2-toilet2',
         kind: 'door',
-        wallId: 'w-int-dress2-t2',
-        start: { x: 1063, y: 520 },
-        end: { x: 1063, y: 595 },
+        wallId: 'w-int-dress2-toilet2',
+        start: { x: 965, y: 610 },
+        end: { x: 965, y: 685 },
         widthCm: 75,
         sillHeightCm: 0,
         openingTopCm: 215,
-        swingDirection: 'inward-right',
-        status: 'verified-from-drawing',
-        verificationNotes: 'Doorway connecting Dressing Room 2 to Toilet 2',
+        swingDirection: 'east-hinge-south',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Door symbol verified between Dress 2 and Toilet 2, hinged on bottom (south) jamb swinging into Toilet 2; 75 cm width is provisional.',
       },
     ],
   },
   {
     id: 'w-int-bed2-north',
-    name: 'Bed 2 North Wall (Doorways from Corridor & Dress 2)',
-    start: { x: 900, y: 640 },
-    end: { x: 1320, y: 640 },
+    name: 'Dress 2 & Toilet 2 / Bedroom 2 Divider (with open Dress 2 passage)',
+    start: { x: 808, y: 700 },
+    end: { x: 1221, y: 700 },
     thicknessCm: WALL_THICKNESS.INTERIOR,
+    thicknessStatus: WALL_THICKNESS.STATUS,
+    thicknessNotes: WALL_THICKNESS.NOTES,
+    placementStatus: 'provisional-scaled-from-cad',
     isExterior: false,
-    status: 'verified-from-drawing',
     openings: [
       {
-        id: 'door-bed2-entry',
-        kind: 'door',
+        id: 'arch-bed2-dress2',
+        kind: 'archway',
         wallId: 'w-int-bed2-north',
-        start: { x: 915, y: 640 },
-        end: { x: 1005, y: 640 },
-        widthCm: 90,
-        sillHeightCm: 0,
-        openingTopCm: 215,
-        swingDirection: 'inward-left',
-        status: 'verified-from-drawing',
-        verificationNotes: 'Doorway from lobby/corridor into Bedroom 2',
-      },
-      {
-        id: 'door-bed2-dress2',
-        kind: 'door',
-        wallId: 'w-int-bed2-north',
-        start: { x: 1020, y: 640 },
-        end: { x: 1100, y: 640 },
-        widthCm: 80,
-        sillHeightCm: 0,
-        openingTopCm: 215,
-        swingDirection: 'inward-left',
-        status: 'verified-from-drawing',
-        verificationNotes: 'Doorway from Bedroom 2 into Dressing Room 2',
-      },
-    ],
-  },
-  {
-    id: 'w-int-dining-bed3',
-    name: 'Dining / Bed 3 Divider',
-    start: { x: 120, y: 698 },
-    end: { x: 486, y: 698 },
-    thicknessCm: WALL_THICKNESS.INTERIOR,
-    isExterior: false,
-    status: 'verified-from-drawing',
-    openings: [],
-  },
-  {
-    id: 'w-int-living-bed3',
-    name: 'Living / Bed 3 Divider',
-    start: { x: 486, y: 704 },
-    end: { x: 486, y: 1034 },
-    thicknessCm: WALL_THICKNESS.INTERIOR,
-    isExterior: false,
-    status: 'verified-from-drawing',
-    openings: [
-      {
-        id: 'door-bed3-entry',
-        kind: 'door',
-        wallId: 'w-int-living-bed3',
-        start: { x: 486, y: 720 },
-        end: { x: 486, y: 810 },
-        widthCm: 90,
-        sillHeightCm: 0,
-        openingTopCm: 215,
-        swingDirection: 'inward-left',
-        status: 'verified-from-drawing',
-        verificationNotes: 'Doorway connecting Living Room to Bedroom 3',
-      },
-    ],
-  },
-  {
-    id: 'w-int-bed3-toilet3',
-    name: 'Bed 3 / Toilet 3 Divider',
-    start: { x: 120, y: 1044 },
-    end: { x: 270, y: 1044 },
-    thicknessCm: WALL_THICKNESS.INTERIOR,
-    isExterior: false,
-    status: 'verified-from-drawing',
-    openings: [
-      {
-        id: 'door-bed3-toilet3',
-        kind: 'door',
-        wallId: 'w-int-bed3-toilet3',
-        start: { x: 145, y: 1044 },
-        end: { x: 220, y: 1044 },
+        start: { x: 880, y: 700 },
+        end: { x: 955, y: 700 },
         widthCm: 75,
         sillHeightCm: 0,
         openingTopCm: 215,
-        swingDirection: 'inward-right',
-        status: 'verified-from-drawing',
-        verificationNotes: 'Doorway from Bedroom 3 into ensuite Toilet 3',
+        swingDirection: 'open',
+        positionStatus: 'verified-symbol-on-drawing',
+        dimensionsStatus: 'provisional-assumption',
+        verificationNotes:
+          'Open passage verified on CAD from Bedroom 2 into Dressing Room 2 (no door leaf); width is provisional.',
       },
     ],
   },
 ];
 
-/**
- * Collect all doors and windows across wall segments for fast queries.
- */
 export const TYPE_A1_DOORS: WallOpeningSpec[] = TYPE_A1_WALLS.flatMap((w) =>
   w.openings.filter((o) => o.kind === 'door' || o.kind === 'sliding-door' || o.kind === 'archway')
 );
@@ -1199,184 +1359,208 @@ export const TYPE_A1_WINDOWS: WallOpeningSpec[] = TYPE_A1_WALLS.flatMap((w) =>
 );
 
 /**
- * Exterior footprint boundary polygon and bounding box (in cm).
+ * Exterior footprint boundary polygon (provisional scaled CAD envelope) + verified RERA schedule.
  */
 export const TYPE_A1_BOUNDARY: ApartmentBoundary = {
   polygon: [
-    { x: 100, y: 0 },
-    { x: 1232, y: 0 },
-    { x: 1232, y: 472 },
-    { x: 1329, y: 472 },
-    { x: 1329, y: 640 },
-    { x: 1420, y: 640 },
-    { x: 1420, y: 986 },
-    { x: 900, y: 986 },
-    { x: 900, y: 1032 },
-    { x: 828, y: 1032 },
-    { x: 828, y: 1052 },
-    { x: 486, y: 1052 },
-    { x: 280, y: 1052 },
-    { x: 280, y: 1279 },
-    { x: 100, y: 1279 },
-    { x: 100, y: 698 },
-    { x: 100, y: 356 },
-    { x: 20, y: 250 },
-    { x: 20, y: 50 },
-    { x: 100, y: 50 },
+    { x: 80, y: 60 },
+    { x: 1134, y: 60 },
+    { x: 1134, y: 532 },
+    { x: 1231, y: 532 },
+    { x: 1231, y: 690 },
+    { x: 1254, y: 690 },
+    { x: 1254, y: 1114 },
+    { x: 266, y: 1114 },
+    { x: 266, y: 1331 },
+    { x: 80, y: 1331 },
   ],
   boundingBox: {
     x: 20,
-    y: 0,
-    width: 1400,
-    length: 1279,
+    y: 60,
+    width: 1304,
+    length: 1271,
   },
+  overallDimensionsStatus: 'provisional-scaled-from-cad',
+  overallDimensionsNotes:
+    'Overall apartment exterior bounding dimensions are NOT printed on the PDF; boundary coordinates are scaled proportionally from the CAD plate (~1.48 cm/px).',
   reraCarpetSqFt: 1141,
   exclusiveBalconySqFt: 53,
   plinthSqFt: 1287,
   superBuiltUpSqFt: 1610,
+  certifiedAreasStatus: 'verified-from-drawing',
 };
 
-/**
- * Verification Checklist: Explicit audit of all measurements and architectural items.
- */
 export const TYPE_A1_VERIFICATION_CHECKLIST: TypeA1FloorPlanData['verificationChecklist'] = [
   {
     item: 'Living Room dimensions',
-    location: 'Central South',
+    category: 'room-dimension',
+    location: 'Plan Central-South',
     currentValue: '330 × 340 cm',
-    notes: 'Directly verified from architectural drawing annotation LIVING 330x340.',
+    notes: 'Explicitly printed on drawing: LIVING 330x340.',
     status: 'verified-from-drawing',
   },
   {
     item: 'Dining Room dimensions',
-    location: 'Central Core',
+    category: 'room-dimension',
+    location: 'Plan Central Core',
     currentValue: '555 × 330 cm',
-    notes: 'Directly verified from architectural drawing annotation DINING 555x330.',
+    notes: 'Explicitly printed on drawing: DINING 555x330.',
     status: 'verified-from-drawing',
   },
   {
     item: 'Bedroom 1 dimensions',
-    location: 'North-West corner',
+    category: 'room-dimension',
+    location: 'Plan North-West',
     currentValue: '440 × 330 cm',
-    notes: 'Directly verified from architectural drawing annotation BED 440x330.',
+    notes: 'Explicitly printed on drawing: BED 440x330.',
     status: 'verified-from-drawing',
   },
   {
     item: 'Bedroom 2 dimensions',
-    location: 'South-East wing',
+    category: 'room-dimension',
+    location: 'Plan South-East',
     currentValue: '420 × 330 cm',
-    notes: 'Directly verified from architectural drawing annotation BED 420x330.',
+    notes: 'Explicitly printed on drawing: BED 420x330 (excludes unlabelled south wardrobe alcove).',
     status: 'verified-from-drawing',
   },
   {
     item: 'Bedroom 3 dimensions',
-    location: 'South-West corner',
+    category: 'room-dimension',
+    location: 'Plan South-West',
     currentValue: '360 × 330 cm',
-    notes: 'Directly verified from architectural drawing annotation BED 360x330.',
+    notes: 'Explicitly printed on drawing: BED 360x330.',
     status: 'verified-from-drawing',
   },
   {
     item: 'Kitchen dimensions',
-    location: 'East wing',
+    category: 'room-dimension',
+    location: 'Plan North-East',
     currentValue: '300 × 290 cm',
-    notes: 'Directly verified from architectural drawing annotation KITCHEN 300x290.',
+    notes: 'Explicitly printed on drawing: KITCHEN 300x290.',
     status: 'verified-from-drawing',
   },
   {
-    item: 'Working Area (Utility) dimensions',
-    location: 'North-East corner',
+    item: 'Working Area dimensions',
+    category: 'room-dimension',
+    location: 'Plan North-East',
     currentValue: '300 × 150 cm',
-    notes: 'Directly verified from architectural drawing annotation W/AREA 300x150.',
+    notes: 'Explicitly printed on drawing: W/AREA 300x150.',
     status: 'verified-from-drawing',
   },
   {
     item: 'Toilet 1 dimensions',
-    location: 'North exterior (Bed 1)',
+    category: 'room-dimension',
+    location: 'Plan North-Center (Bed 1)',
     currentValue: '250 × 150 cm',
-    notes: 'Directly verified from architectural drawing annotation TOILET 250x150.',
+    notes: 'Explicitly printed on drawing: TOILET 250x150.',
     status: 'verified-from-drawing',
   },
   {
     item: 'Toilet 2 dimensions',
-    location: 'East exterior (Bed 2)',
+    category: 'room-dimension',
+    location: 'Plan East (Bed 2)',
     currentValue: '240 × 150 cm',
-    notes: 'Directly verified from architectural drawing annotation TOILET 240x150.',
+    notes: 'Explicitly printed on drawing: TOILET 240x150.',
     status: 'verified-from-drawing',
   },
   {
     item: 'Toilet 3 dimensions',
-    location: 'South-West projection',
+    category: 'room-dimension',
+    location: 'Plan South-West projection (Bed 3)',
     currentValue: '150 × 205 cm',
-    notes: 'Directly verified from architectural drawing annotation TOILET 150x205.',
+    notes: 'Explicitly printed on drawing: TOILET 150x205.',
     status: 'verified-from-drawing',
   },
   {
     item: 'Dressing Room 1 dimensions',
-    location: 'Attached to Bed 1',
+    category: 'room-dimension',
+    location: 'Plan North-Center (Bed 1)',
     currentValue: '190 × 115 cm',
-    notes: 'Directly verified from architectural drawing annotation DRESS 190x115.',
+    notes: 'Explicitly printed on drawing: DRESS 190x115.',
     status: 'verified-from-drawing',
   },
   {
     item: 'Dressing Room 2 dimensions',
-    location: 'Attached to Bed 2',
+    category: 'room-dimension',
+    location: 'Plan East-Center (Bed 2)',
     currentValue: '145 × 150 cm',
-    notes: 'Directly verified from architectural drawing annotation DRESS 145x150.',
+    notes: 'Explicitly printed on drawing: DRESS 145x150.',
     status: 'verified-from-drawing',
   },
   {
-    item: 'Balcony 1 dimensions',
-    location: 'West of Dining',
-    currentValue: '150 × 330 cm',
+    item: 'Balcony 1 dimensions & Exclusive Area',
+    category: 'room-dimension',
+    location: 'Plan-West of Dining',
+    currentValue: '150 × 330 cm (4.95 sq.m / 53.28 sq.ft)',
     notes:
-      'Directly verified from architectural drawing annotation BALCONY 150x330. Matches certified 53 sq. ft. Exclusive Balcony Area.',
+      'Explicitly printed on drawing: BALCONY 150x330. Matches the certified 53 sq. ft. Exclusive Balcony Area.',
     status: 'verified-from-drawing',
   },
   {
-    item: 'Balcony 2 (Bed 2 Outlook) dimensions',
-    location: 'East facade outside Bed 2',
-    currentValue: 'Provisional 80 × 285 cm',
+    item: 'Balcony 2 (Bed 2 Plan-East Projection)',
+    category: 'exterior-feature',
+    location: 'Outside Bedroom 2 Plan-East window',
+    currentValue: 'Provisional ~70 × 285 cm (Excluded from 53 sq.ft balcony area)',
     notes:
-      'Architectural projection shown on drawing and documented in photograph 14_balcony_2.jpg, but numeric width/depth is not printed on the 2D CAD sheet. Requires site/structural drawing verification.',
+      'CAD drawing shows an unlabelled dashed exterior projection / window ledge outside Bedroom 2. Not a confirmed balcony; requires architectural verification.',
     status: 'provisional-requires-verification',
   },
   {
-    item: 'Balcony 3 (Bed 1 Outlook) dimensions',
-    location: 'West facade outside Bed 1',
-    currentValue: 'Provisional 80 × 200 cm',
+    item: 'Balcony 3 (Bed 1 Plan-West Projection)',
+    category: 'exterior-feature',
+    location: 'Outside Bedroom 1 Plan-West window',
+    currentValue: 'Provisional ~60 × 200 cm (Excluded from 53 sq.ft balcony area)',
     notes:
-      'Architectural projection shown on drawing and documented in photograph 15_balcony_3.jpg, but numeric width/depth is not printed on the 2D CAD sheet. Requires site/structural drawing verification.',
+      'CAD drawing shows an unlabelled dashed exterior projection / window ledge outside Bedroom 1. Not a confirmed balcony; requires architectural verification.',
     status: 'provisional-requires-verification',
   },
   {
     item: 'Clear Ceiling Height',
-    location: 'All rooms',
-    currentValue: 'Provisional 280 cm (2.80 m)',
+    category: 'architectural-assumption',
+    location: 'All 15 spaces',
+    currentValue: '280 cm (2.80 m)',
     notes:
-      'Standard residential floor-to-ceiling clear height. Floor-to-floor structural slab height to be verified with structural section drawings.',
-    status: 'provisional-requires-verification',
+      'Modelling assumption only; floor-to-ceiling and slab-to-slab heights are not provided on the supplied 2D PDF.',
+    status: 'provisional-assumption',
   },
   {
-    item: 'Exterior Masonry Thickness',
-    location: 'Perimeter envelope',
-    currentValue: '20 cm',
+    item: 'Wall Thicknesses (Exterior 20 cm / Interior 12 cm)',
+    category: 'architectural-assumption',
+    location: 'All wall segments',
+    currentValue: '20 cm Ext / 12 cm Int',
     notes:
-      'Standard 200 mm exterior blockwork / RC wall thickness. To be verified with structural schedule.',
-    status: 'verified-from-drawing',
+      'Modelling assumptions (CAD drawing lines scale to ~15 cm exterior / ~10-12 cm interior). Pending structural & masonry drawings.',
+    status: 'provisional-assumption',
   },
   {
-    item: 'Internal Partition Thickness',
-    location: 'Room dividing walls',
-    currentValue: '12 cm',
+    item: 'Door & Window Numeric Dimensions (Widths, Sills, Headers)',
+    category: 'opening',
+    location: 'All 15 openings',
+    currentValue: 'Doors 75-100 cm · Windows 60-330 cm · Height 215-225 cm',
     notes:
-      'Standard 115 mm brick / lightweight partition wall thickness. To be verified with architectural specification.',
+      'Opening existence, wall assignment, and swing directions are verified from CAD symbols; numeric widths, sill heights, and lintel heights are provisional assumptions.',
+    status: 'provisional-assumption',
+  },
+  {
+    item: 'Global X/Y Coordinates & Overall Apartment Envelope',
+    category: 'coordinate-placement',
+    location: 'TYPE_A1_PLAN coordinate grid',
+    currentValue: 'Scaled at ~1.48 cm/px from CAD',
+    notes:
+      'Overall apartment outer width/length is not printed on the PDF; X/Y placements are derived proportionally from the CAD drawing.',
+    status: 'provisional-scaled-from-cad',
+  },
+  {
+    item: 'Drawing Compass Orientation vs Sheet Orientation',
+    category: 'orientation',
+    location: 'Bottom-right title compass on PDF',
+    currentValue: 'Sheet Top = True East · Left = True North · Right = True South · Bottom = True West',
+    notes:
+      'Important architectural discrepancy: the printed compass rose on the PDF rotates true cardinal directions by 90° relative to standard screen plan-up (Top=E, Left=N, Right=S, Bottom=W).',
     status: 'verified-from-drawing',
   },
 ];
 
-/**
- * Complete Type A(1) Floor Plan Master Data Object.
- */
 export const TYPE_A1_PLAN: TypeA1FloorPlanData = {
   metadata: {
     projectName: 'THE LUMINA',
@@ -1387,11 +1571,20 @@ export const TYPE_A1_PLAN: TypeA1FloorPlanData = {
     architecturalDrawingPdf: '/assets/lumina/plans/type_a_floors_4_to_12.pdf',
     architecturalDrawingPng: '/assets/lumina/plans/renders/type_a_floors_4_to_12.png',
     unitOfMeasure: 'centimetres',
-    orientation: {
-      north: 'Up / Negative Y in standard Cartesian, Positive Y in screen SVG',
-      east: 'Right / Positive X',
-      south: 'Down / Positive Y in screen SVG',
-      west: 'Left / Negative X',
+    cadScaleNote:
+      'Proportional coordinate grid scaled at ~1.48 cm/px from CAD render (2105×1488 px). Global envelope is not printed on PDF.',
+    planViewOrientation: {
+      top: 'Plan-North (Bedroom 1 / Toilet 1 / Working Area)',
+      right: 'Plan-East (Kitchen / Toilet 2 / Bedroom 2)',
+      bottom: 'Plan-South (Living / Main Entry / Toilet 3)',
+      left: 'Plan-West (Balcony 1 / Bed 1 / Bed 3)',
+    },
+    drawingCompassOrientation: {
+      note: 'Printed compass rose on original PNR drawing is rotated 90° clockwise from Plan-North:',
+      top: 'True East (E)',
+      right: 'True South (S)',
+      bottom: 'True West (W)',
+      left: 'True North (N)',
     },
   },
   boundary: TYPE_A1_BOUNDARY,

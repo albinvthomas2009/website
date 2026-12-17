@@ -5,9 +5,11 @@ import {
   TYPE_A1_ROOMS,
   TYPE_A1_WALLS,
   TYPE_A1_BOUNDARY,
-  TYPE_A1_VERIFICATION_CHECKLIST,
+  WALL_THICKNESS,
+  CLEAR_CEILING_HEIGHT,
 } from './typeA1Plan';
 import { generateBlueprintSvg } from './generateBlueprintSvg';
+import { validateFloorPlan } from './validateFloorPlan';
 
 test('Type A(1) plan contains all 15 required apartment spaces', () => {
   assert.equal(TYPE_A1_ROOMS.length, 15, 'Must contain exactly 15 rooms');
@@ -37,24 +39,26 @@ test('Type A(1) plan contains all 15 required apartment spaces', () => {
     assert.equal(room?.name, expectedNames[i], `Room ${num} name mismatch`);
     assert.ok(room?.bounds.width > 0, `Room ${num} must have positive width`);
     assert.ok(room?.bounds.length > 0, `Room ${num} must have positive length`);
+    assert.equal(room?.clearHeightStatus, 'provisional-assumption');
+    assert.equal(room?.coordinatePlacementStatus, 'provisional-scaled-from-cad');
   }
 });
 
 test('Drawing-printed dimensions match CAD plate type_a_floors_4_to_12 exactly', () => {
-  const verifiedMap: Record<string, { w: number; l: number; label: string }> = {
-    'room-01-living': { w: 330, l: 340, label: '330 × 340 cm' },
-    'room-02-dining': { w: 555, l: 330, label: '555 × 330 cm' },
-    'room-03-bedroom-1': { w: 440, l: 330, label: '440 × 330 cm' },
-    'room-04-bedroom-2': { w: 420, l: 330, label: '420 × 330 cm' },
-    'room-05-bedroom-3': { w: 360, l: 330, label: '360 × 330 cm' },
-    'room-06-kitchen': { w: 300, l: 290, label: '300 × 290 cm' },
-    'room-07-working-area': { w: 300, l: 150, label: '300 × 150 cm' },
-    'room-08-toilet-1': { w: 250, l: 150, label: '250 × 150 cm' },
-    'room-09-toilet-2': { w: 240, l: 150, label: '240 × 150 cm' },
-    'room-10-toilet-3': { w: 150, l: 205, label: '150 × 205 cm' },
-    'room-11-dressing-1': { w: 190, l: 115, label: '190 × 115 cm' },
-    'room-12-dressing-2': { w: 145, l: 150, label: '145 × 150 cm' },
-    'room-13-balcony-1': { w: 150, l: 330, label: '150 × 330 cm' },
+  const verifiedMap: Record<string, { w: number; l: number }> = {
+    'room-01-living': { w: 330, l: 340 },
+    'room-02-dining': { w: 555, l: 330 },
+    'room-03-bedroom-1': { w: 440, l: 330 },
+    'room-04-bedroom-2': { w: 420, l: 330 },
+    'room-05-bedroom-3': { w: 360, l: 330 },
+    'room-06-kitchen': { w: 300, l: 290 },
+    'room-07-working-area': { w: 300, l: 150 },
+    'room-08-toilet-1': { w: 250, l: 150 },
+    'room-09-toilet-2': { w: 240, l: 150 },
+    'room-10-toilet-3': { w: 150, l: 205 },
+    'room-11-dressing-1': { w: 190, l: 115 },
+    'room-12-dressing-2': { w: 145, l: 150 },
+    'room-13-balcony-1': { w: 150, l: 330 },
   };
 
   for (const [id, expected] of Object.entries(verifiedMap)) {
@@ -66,58 +70,61 @@ test('Drawing-printed dimensions match CAD plate type_a_floors_4_to_12 exactly',
   }
 });
 
-test('Provisional balconies 2 and 3 are explicitly marked for architectural verification', () => {
+test('Provisional balconies 2 & 3, ceiling height, wall thickness & opening dimensions are strictly provisional', () => {
   const balcony2 = TYPE_A1_ROOMS.find((r) => r.id === 'room-14-balcony-2');
   const balcony3 = TYPE_A1_ROOMS.find((r) => r.id === 'room-15-balcony-3');
 
-  assert.ok(balcony2);
-  assert.ok(balcony3);
   assert.equal(balcony2?.status, 'provisional-requires-verification');
   assert.equal(balcony3?.status, 'provisional-requires-verification');
-  assert.ok(balcony2?.dimensions.verificationNotes.includes('requires-verification') || balcony2?.dimensions.verificationNotes.includes('verification'));
-  assert.ok(balcony3?.dimensions.verificationNotes.includes('requires-verification') || balcony3?.dimensions.verificationNotes.includes('verification'));
-});
-
-test('Certified RERA statistics align with architectural drawing schedule', () => {
-  assert.equal(TYPE_A1_BOUNDARY.reraCarpetSqFt, 1141);
-  assert.equal(TYPE_A1_BOUNDARY.exclusiveBalconySqFt, 53);
-  assert.equal(TYPE_A1_BOUNDARY.plinthSqFt, 1287);
-  assert.equal(TYPE_A1_BOUNDARY.superBuiltUpSqFt, 1610);
-});
-
-test('Wall segments have valid coordinates, thicknesses, and openings', () => {
-  assert.ok(TYPE_A1_WALLS.length >= 15, 'Should have comprehensive exterior and interior wall segments');
+  assert.equal(balcony2?.featureClassification, 'provisional-exterior-projection');
+  assert.equal(balcony3?.featureClassification, 'provisional-exterior-projection');
+  assert.equal(WALL_THICKNESS.STATUS, 'provisional-assumption');
+  assert.equal(CLEAR_CEILING_HEIGHT.STATUS, 'provisional-assumption');
+  assert.equal(TYPE_A1_BOUNDARY.overallDimensionsStatus, 'provisional-scaled-from-cad');
 
   for (const wall of TYPE_A1_WALLS) {
-    const dx = wall.end.x - wall.start.x;
-    const dy = wall.end.y - wall.start.y;
-    const len = Math.hypot(dx, dy);
-    assert.ok(len > 10, `Wall ${wall.id} should have length > 10 cm, got ${len}`);
-    assert.ok(wall.thicknessCm >= 10, `Wall ${wall.id} thickness should be at least 10 cm`);
-
+    assert.equal(wall.thicknessStatus, 'provisional-assumption');
     for (const op of wall.openings) {
-      assert.ok(op.widthCm > 0, `Opening ${op.id} must have positive width`);
-      assert.ok(op.openingTopCm > op.sillHeightCm, `Opening ${op.id} top must be higher than sill`);
+      assert.equal(op.positionStatus, 'verified-symbol-on-drawing');
+      assert.equal(op.dimensionsStatus, 'provisional-assumption');
     }
   }
 });
 
-test('generateBlueprintSvg produces complete architectural SVG output', () => {
-  const svg = generateBlueprintSvg(TYPE_A1_PLAN);
-  assert.ok(svg.startsWith('<svg'), 'Output should start with <svg');
-  assert.ok(svg.endsWith('</svg>'), 'Output should end with </svg>');
-  assert.ok(svg.includes('viewBox="'), 'Output should include viewBox');
+test('Certified RERA statistics align with architectural drawing schedule and exclude provisional projections', () => {
+  assert.equal(TYPE_A1_BOUNDARY.reraCarpetSqFt, 1141);
+  assert.equal(TYPE_A1_BOUNDARY.exclusiveBalconySqFt, 53);
+  assert.equal(TYPE_A1_BOUNDARY.plinthSqFt, 1287);
+  assert.equal(TYPE_A1_BOUNDARY.superBuiltUpSqFt, 1610);
+  assert.equal(TYPE_A1_BOUNDARY.certifiedAreasStatus, 'verified-from-drawing');
+});
 
-  // Verify all 15 room IDs are embedded
-  for (const room of TYPE_A1_ROOMS) {
-    assert.ok(svg.includes(`id="${room.id}"`), `SVG should contain group for ${room.id}`);
-    assert.ok(svg.includes(room.number), `SVG should render room number ${room.number}`);
+test('Automated geometry validator passes all polygon, overlap, wall, opening, unit, and positioning checks', () => {
+  const report = validateFloorPlan(TYPE_A1_PLAN);
+  for (const check of report.checks) {
+    assert.equal(check.passed, true, `Validation check failed [${check.id}]: ${check.details}`);
   }
+  assert.equal(report.isValid, true);
+  assert.equal(report.errorCount, 0);
+});
 
-  // Verify North arrow and title block are present
-  assert.ok(svg.includes('id="compass"'), 'SVG must include compass rose');
-  assert.ok(svg.includes('id="scale-bar"'), 'SVG must include metric scale bar');
-  assert.ok(svg.includes('id="title-block"'), 'SVG must include title block');
-  assert.ok(svg.includes('1,141 sq. ft.'), 'SVG title block must include carpet area');
-  assert.ok(svg.includes('1,610 sq. ft.'), 'SVG title block must include super built-up area');
+test('generateBlueprintSvg produces valid architectural and overlay SVGs from coordinate data', () => {
+  const svg = generateBlueprintSvg(TYPE_A1_PLAN);
+  assert.ok(svg.startsWith('<svg'));
+  assert.ok(svg.endsWith('</svg>'));
+  for (const room of TYPE_A1_ROOMS) {
+    assert.ok(svg.includes(`id="${room.id}"`), `SVG missing ${room.id}`);
+  }
+  assert.ok(svg.includes('PROVISIONAL PROJECTION'));
+  assert.ok(svg.includes('id="compass"'));
+  assert.ok(svg.includes('id="scale-bar"'));
+  assert.ok(svg.includes('id="title-block"'));
+
+  const overlaySvg = generateBlueprintSvg(TYPE_A1_PLAN, {
+    theme: 'overlay-vector',
+    showTitleBlock: false,
+    showGrid: false,
+  });
+  assert.ok(overlaySvg.startsWith('<svg'));
+  assert.ok(!overlaySvg.includes('id="title-block"'));
 });
