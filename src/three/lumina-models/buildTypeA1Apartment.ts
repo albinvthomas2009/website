@@ -86,6 +86,7 @@ export interface BuiltTypeA1Apartment {
     meshCount: number;
     unresolvedNotes: string[];
   };
+  registerDisposable: (resource: { dispose: () => void }) => void;
   dispose: () => void;
 }
 
@@ -866,6 +867,7 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
 
   const mats = createDollhouseMaterialPalette();
   const geometries: THREE.BufferGeometry[] = [];
+  const extraDisposables: Array<{ dispose: () => void }> = [];
 
   const group = new THREE.Group();
   group.name = 'lumina_type_a1_apartment';
@@ -1191,10 +1193,14 @@ export function buildTypeA1Apartment(options: BuildTypeA1ApartmentOptions = {}):
       meshCount,
       unresolvedNotes,
     },
+    registerDisposable: (resource: { dispose: () => void }) => {
+      extraDisposables.push(resource);
+    },
     dispose: () => {
       geometries.forEach((g) => g.dispose());
       mats.allMaterials.forEach((m) => m.dispose());
       mats.allTextures.forEach((t) => t.dispose());
+      extraDisposables.forEach((d) => d.dispose());
     },
   };
 }

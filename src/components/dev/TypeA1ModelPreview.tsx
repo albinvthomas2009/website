@@ -27,6 +27,12 @@ import {
   type BuiltTypeA1Apartment,
   type TypeA1ApartmentRegistryItem,
 } from '../../three/lumina-models/buildTypeA1Apartment';
+import {
+  LIVING_ROOM_FURNITURE_MANIFEST,
+} from '../../three/lumina-models/furnitureManifest';
+import {
+  loadLivingRoomGlbFurniture,
+} from '../../three/lumina-models/loadLivingRoomFurniture';
 import type { VerificationStatus } from '../../three/lumina-models/floorPlans/typeA1Plan';
 
 type CameraPresetKey = 'isometric' | 'top' | 'living' | 'kitchen';
@@ -51,8 +57,8 @@ const CAMERA_PRESETS: Record<CameraPresetKey, CameraPreset> = {
   },
   living: {
     label: 'Living / Balcony',
-    position: [-9.2, 6.2, 7.2],
-    target: [-1.4, 0.9, 1.2],
+    position: [-3.8, 8.4, -2.8],
+    target: [-0.3, 0.45, 2.1],
   },
   kitchen: {
     label: 'Kitchen / Spine',
@@ -197,6 +203,12 @@ export default function TypeA1ModelPreview() {
     reloadedMeshes?: number;
     message?: string;
   }>({ status: 'idle' });
+
+  const [glbFurnitureState, setGlbFurnitureState] = useState<{
+    status: 'loading' | 'ready' | 'error';
+    mountedIds: string[];
+    errorMessage?: string;
+  }>({ status: 'loading', mountedIds: [] });
 
   const [webglError, setWebglError] = useState<string | null>(null);
 
@@ -558,11 +570,36 @@ export default function TypeA1ModelPreview() {
     setUnresolvedNotes(built.geometryStats.unresolvedNotes);
     setStats(computedStats);
 
+    // Load local CC0 Living Room GLB furniture assets (no remote runtime URLs)
+    const abortController = new AbortController();
+    void loadLivingRoomGlbFurniture(built, {
+      castShadows: !isSoftwareGl,
+      receiveShadows: !isSoftwareGl,
+      signal: abortController.signal,
+    }).then((result) => {
+      if (disposed || abortController.signal.aborted) return;
+      setStats(computeSceneGeometryStats(built));
+      if (result.errors.length > 0) {
+        setGlbFurnitureState({
+          status: 'error',
+          mountedIds: result.mounted.map((m) => m.id),
+          errorMessage: result.errors.map((e) => `${e.id}: ${e.message}`).join('; '),
+        });
+      } else {
+        setGlbFurnitureState({
+          status: 'ready',
+          mountedIds: result.mounted.map((m) => m.id),
+        });
+      }
+      requestRender();
+    });
+
     // Initial render of furnished dollhouse cutaway
     requestRender();
 
     return () => {
       disposed = true;
+      abortController.abort();
       cancelAnimationFrame(rafId);
       clearTimeout(fenceTimer);
       window.removeEventListener('resize', handleResize);
@@ -951,6 +988,37 @@ export default function TypeA1ModelPreview() {
                   <div className="flex items-center gap-1 text-[11px] text-emerald-800">
                     <CheckCircle2 className="h-3 w-3 text-emerald-600 shrink-0" />
                     <span>Confirmed Architectural Space</span>
+                  </div>
+                )}
+                {selectedItem.id === 'room-01-living' && (
+                  <div
+                    data-testid="living-glb-manifest-card"
+                    className="mt-1.5 rounded-lg border border-stone-200 bg-stone-50 p-2 text-[11px] text-slate-700"
+                  >
+                    <div className="flex items-center justify-between font-semibold text-slate-800">
+                      <span>CC0 GLB Furniture Assets</span>
+                      <span className="text-[10px] font-normal text-slate-500">
+                        {glbFurnitureState.status === 'ready'
+                          ? `${glbFurnitureState.mountedIds.length} loaded`
+                          : glbFurnitureState.status === 'error'
+                            ? 'Error'
+                            : 'Loading…'}
+                      </span>
+                    </div>
+                    {glbFurnitureState.errorMessage ? (
+                      <p className="mt-1 text-rose-700">{glbFurnitureState.errorMessage}</p>
+                    ) : (
+                      <ul className="mt-1 space-y-0.5 text-[10.5px] text-slate-600">
+                        {LIVING_ROOM_FURNITURE_MANIFEST.assets.map((asset) => (
+                          <li key={asset.id} className="flex items-center justify-between gap-2">
+                            <span className="truncate font-medium text-slate-700">{asset.name}</span>
+                            <span className="shrink-0 text-slate-500">
+                              {asset.author} · {asset.triangleCount.toLocaleString()} tris
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 )}
                 <p className="text-[11px] leading-snug text-slate-500">{selectedItem.notes}</p>

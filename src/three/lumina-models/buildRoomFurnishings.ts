@@ -390,9 +390,9 @@ export function buildRoomFurnishingsGroup(
 
   switch (room.id) {
     case 'room-01-living': {
-      // Woven rug
-      const [rugX, rugZ] = planToWorld(642, 912, ctx.centerCm);
-      addBox(g, 'living_area_rug', 2.05, 0.012, 2.35, rugX, y0, rugZ, ctx.mats.rugWovenWarm, ctx);
+      // Woven rug aligned beneath seating zone (coffee table + armchair; just west of sofa apron)
+      const [rugX, rugZ] = planToWorld(634, 922, ctx.centerCm);
+      addBox(g, 'living_area_rug', 1.92, 0.012, 2.58, rugX, y0, rugZ, ctx.mats.rugWovenWarm, ctx);
 
       // L-Sectional Sofa along East spine wall facing TV on West wall
       const [sofaX, sofaZ] = planToWorld(755, 888, ctx.centerCm);
