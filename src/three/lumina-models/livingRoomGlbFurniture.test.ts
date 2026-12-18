@@ -103,7 +103,6 @@ test('local Poly Haven GLBs mount into room-01-living, stay within room bounds, 
 
       assert.equal(info.triangleCount, asset.triangleCount);
       assert.equal(info.meshCount, asset.meshCount);
-      assert.deepEqual(info.removedPrimitives, asset.placement.replacesPrimitiveNames);
 
       // Flush floor grounding
       const expectedMinY = yFloorM + asset.placement.floorOffsetM;
@@ -127,7 +126,7 @@ test('local Poly Haven GLBs mount into room-01-living, stay within room bounds, 
     assert.ok(livingFurn.getObjectByName('living_armchair_glb'));
     assert.ok(livingFurn.getObjectByName('living_coffee_table_glb'));
 
-    // Duplicate primitives removed
+    // Zero replaced primitives present anywhere in Living Room furnishings
     assert.equal(livingFurn.getObjectByName('living_sofa_base'), undefined);
     assert.equal(livingFurn.getObjectByName('living_sofa_seat_main'), undefined);
     assert.equal(livingFurn.getObjectByName('living_sofa_chaise'), undefined);
@@ -166,9 +165,14 @@ test('local Poly Haven GLBs mount into room-01-living, stay within room bounds, 
   }
 });
 
-test('loadLivingRoomGlbFurniture rejects non-local remote asset paths cleanly', async () => {
+test('loadLivingRoomGlbFurniture rejects non-local remote asset paths cleanly without primitive fallback', async () => {
   const built = buildTypeA1Apartment({ includeFurnishings: true });
   try {
+    // Even before GLB load, replaced primitive meshes must never be created
+    assert.equal(built.roomsGroup.getObjectByName('living_sofa_seat_main'), undefined);
+    assert.equal(built.roomsGroup.getObjectByName('living_armchair'), undefined);
+    assert.equal(built.roomsGroup.getObjectByName('living_coffee_table_top'), undefined);
+
     const res = await loadLivingRoomGlbFurniture(built, {
       assets: [
         {
@@ -180,8 +184,7 @@ test('loadLivingRoomGlbFurniture rejects non-local remote asset paths cleanly', 
     assert.equal(res.mounted.length, 0);
     assert.equal(res.errors.length, 1);
     assert.match(res.errors[0].message, /non-local/i);
-    // Original primitive should still remain intact if remote/bad load was rejected
-    assert.ok(built.roomsGroup.getObjectByName('living_sofa_seat_main'));
+    assert.equal(built.roomsGroup.getObjectByName('living_sofa_seat_main'), undefined);
   } finally {
     built.dispose();
   }

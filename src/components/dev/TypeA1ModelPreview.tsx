@@ -29,10 +29,8 @@ import {
 } from '../../three/lumina-models/buildTypeA1Apartment';
 import {
   LIVING_ROOM_FURNITURE_MANIFEST,
-} from '../../three/lumina-models/furnitureManifest';
-import {
   loadLivingRoomGlbFurniture,
-} from '../../three/lumina-models/loadLivingRoomFurniture';
+} from '../../three/lumina-models/buildRoomFurnishings';
 import type { VerificationStatus } from '../../three/lumina-models/floorPlans/typeA1Plan';
 
 type CameraPresetKey = 'isometric' | 'top' | 'living' | 'kitchen';
@@ -898,6 +896,27 @@ export default function TypeA1ModelPreview() {
             >
               <X className="h-3.5 w-3.5" />
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Explicit GLB Asset Load Failure Banner (never falls back to primitives) */}
+      {glbFurnitureState.status === 'error' && (
+        <div
+          role="alert"
+          data-testid="living-glb-load-error"
+          className="pointer-events-auto absolute top-20 left-4 z-30 max-w-md rounded-xl border border-rose-300 bg-white p-3.5 text-rose-900 shadow-md"
+        >
+          <div className="flex items-start gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
+            <div>
+              <p className="text-xs font-semibold">
+                Living Room GLB Asset Load Failure
+              </p>
+              <p className="mt-0.5 text-[11px] text-rose-800">
+                {glbFurnitureState.errorMessage}
+              </p>
+            </div>
           </div>
         </div>
       )}

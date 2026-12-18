@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import type { Point2D, RoomSpaceSpec } from './floorPlans/typeA1Plan';
 import type { DollhouseMaterialPalette } from './proceduralMaterials';
+export {
+  loadLivingRoomGlbFurniture,
+  mountLoadedFurnitureAsset,
+  type LoadLivingRoomFurnitureOptions,
+  type LoadLivingRoomFurnitureResult,
+  type LoadedFurnitureMountInfo,
+} from './loadLivingRoomFurniture';
+export { LIVING_ROOM_FURNITURE_MANIFEST } from './furnitureManifest';
 
 const CM_TO_M = 0.01;
 
@@ -394,52 +402,16 @@ export function buildRoomFurnishingsGroup(
       const [rugX, rugZ] = planToWorld(634, 922, ctx.centerCm);
       addBox(g, 'living_area_rug', 1.92, 0.012, 2.58, rugX, y0, rugZ, ctx.mats.rugWovenWarm, ctx);
 
-      // L-Sectional Sofa along East spine wall facing TV on West wall
-      const [sofaX, sofaZ] = planToWorld(755, 888, ctx.centerCm);
-      addBox(g, 'living_sofa_base', 0.86, 0.14, 2.15, sofaX, y0 + 0.04, sofaZ, ctx.mats.walnutFurniture, ctx);
-      addBox(g, 'living_sofa_seat_main', 0.84, 0.24, 2.12, sofaX, y0 + 0.18, sofaZ, ctx.mats.fabricCreamBoucle, ctx);
-      addBox(g, 'living_sofa_chaise', 0.78, 0.24, 0.86, sofaX - 0.76, y0 + 0.18, sofaZ - 0.63, ctx.mats.fabricCreamBoucle, ctx);
-      addBox(g, 'living_sofa_backrest', 0.18, 0.42, 2.12, sofaX + 0.34, y0 + 0.42, sofaZ, ctx.mats.fabricCreamBoucle, ctx);
-      addBox(g, 'living_sofa_arm_s', 0.84, 0.26, 0.15, sofaX, y0 + 0.42, sofaZ + 0.98, ctx.mats.fabricCreamBoucle, ctx);
-      // Terracotta accent throw pillows
-      [-0.55, 0.0, 0.55].forEach((pz, i) => {
-        addBox(
-          g,
-          `living_sofa_pillow_${i + 1}`,
-          0.14,
-          0.28,
-          0.32,
-          sofaX + 0.18,
-          y0 + 0.42,
-          sofaZ + pz,
-          i === 1 ? ctx.mats.fabricWarmTaupe : ctx.mats.fabricTerracotta,
-          ctx
-        );
-      });
-
-      // Framed abstract art on East wall behind sofa
+      // Framed abstract art on East wall behind sofa (sofa_02.glb mounted via loadLivingRoomGlbFurniture)
       const [artX, artZ] = planToWorld(798, 905, ctx.centerCm);
       const art = buildFramedArt('living_wall_art', 1.25, 0.95, false, ctx);
       art.rotation.y = -Math.PI / 2;
       art.position.set(artX, y0 + 1.55, artZ);
       g.add(art);
 
-      // Accent lounge armchair angled toward coffee table
-      const [chairX, chairZ] = planToWorld(592, 1022, ctx.centerCm);
-      const armChair = new THREE.Group();
-      armChair.name = 'living_armchair';
-      armChair.position.set(chairX, y0, chairZ);
-      armChair.rotation.y = Math.PI * 0.82;
-      addBox(armChair, 'living_armchair_base', 0.72, 0.12, 0.72, 0, 0.06, 0, ctx.mats.walnutFurniture, ctx);
-      addBox(armChair, 'living_armchair_seat', 0.7, 0.22, 0.68, 0, 0.18, 0, ctx.mats.fabricWarmTaupe, ctx);
-      addBox(armChair, 'living_armchair_back', 0.7, 0.36, 0.16, 0, 0.4, -0.26, ctx.mats.fabricWarmTaupe, ctx);
-      g.add(armChair);
-
-      // Round Calacatta Marble Coffee Table
-      const [ctX, ctZ] = planToWorld(615, 916, ctx.centerCm);
-      addCylinder(g, 'living_coffee_table_base', 0.22, 0.28, 0.34, 14, ctX, y0 + 0.01, ctZ, ctx.mats.walnutFurniture, ctx);
-      addCylinder(g, 'living_coffee_table_top', 0.45, 0.45, 0.035, 18, ctX, y0 + 0.35, ctZ, ctx.mats.calacattaMarble, ctx);
-      addCylinder(g, 'living_coffee_table_vase', 0.06, 0.08, 0.14, 10, ctX + 0.08, y0 + 0.385, ctZ - 0.06, ctx.mats.planterTerracotta, ctx);
+      // Decorative terracotta tabletop bud vase (seated onto coffee_table_round_01.glb by loadLivingRoomGlbFurniture)
+      const [ctX, ctZ] = planToWorld(615, 902, ctx.centerCm);
+      addCylinder(g, 'living_coffee_table_vase', 0.06, 0.08, 0.14, 10, ctX + 0.09, y0 + 0.366, ctZ - 0.07, ctx.mats.planterTerracotta, ctx);
 
       // Sleek Walnut & Cream TV Console + Fluted Timber Feature Panel + Wide TV on West wall (x=472)
       const [tvX, tvZ] = planToWorld(494, 915, ctx.centerCm);
